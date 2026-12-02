@@ -1,0 +1,74 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using ged_banque.Models
+@using ged_banque.Services
+@using ged_banque.ViewModels
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILayoutStateProvider LayoutStateProvider
+@{
+    // The layout only assembles the shell: sidebar, top bar and command palette each live in Views/Shared/Shell, and the state of
+    // the menus comes from ShellNavigation. Who is signed in, the spaces of the menu and the counters: ONE short set of queries per
+    // page (LayoutStateProvider); the roles come from the database, not from the cookie.
+    bool connecte = SignInManager.IsSignedIn(User);
+    ShellViewModel? shell = null;
+    if (connecte)
+    {
+        var ctrl = (ViewContext.RouteData.Values["controller"] as string) ?? "";
+        var action = (ViewContext.RouteData.Values["action"] as string) ?? "";
+        var etat = await LayoutStateProvider.GetAsync();
+        shell = new ShellViewModel(
+            etat,
+            ShellNavigation.For(ctrl, action, etat.IsAdmin),
+            ctrl,
+            action,
+            (ViewContext.RouteData.Values["slug"] as string) ?? "",
+            ViewData["Title"] as string,
+            ViewData["BackController"] as string,
+            ViewData["BackAction"] as string,
+            ViewData["BackLabel"] as string ?? "Retour");
+    }
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GED Banque</title>
+    @* Blocking on purpose, before the styles: the chosen theme is set before the first paint (no flash). *@
+    <script src="~/js/shell/theme-boot.js" asp-append-version="true"></script>
+    <partial name="_DesignStyles" />
+</head>
+<body>
+    <partial name="_Notifications" />
+    @if (shell is not null)
+    {
+        <div class="ged-app">
+            <partial name="~/Views/Shared/Shell/_Sidebar.cshtml" model="shell" />
+            <div class="ged-main">
+                <partial name="~/Views/Shared/Shell/_Topbar.cshtml" model="shell" />
+                <main class="ged-content" id="gedContent">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+        <partial name="~/Views/Shared/Shell/_CommandPalette.cshtml" />
+    }
+    else
+    {
+        <main class="ged-content ged-content--bare">
+            @RenderBody()
+        </main>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/shell/theme.js" asp-append-version="true"></script>
+    @if (shell is not null)
+    {
+        <script src="~/js/shell/nav-indicator.js" asp-append-version="true"></script>
+        <script src="~/js/shell/palette.js" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_AnnouncementInvitation" />
+</body>
+</html>

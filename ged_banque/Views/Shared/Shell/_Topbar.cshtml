@@ -1,0 +1,71 @@
+@model ged_banque.ViewModels.ShellViewModel
+@{
+    var etat = Model.State;
+    int notificationsNonLues = etat.UnreadNotifications;
+}
+<header class="ged-topbar">
+    <button class="ged-burger" type="button" data-toggle-sidebar="gedSidebar" aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>
+    @if (!string.IsNullOrEmpty(Model.BackController))
+    {
+        <a class="ged-back" asp-controller="@Model.BackController" asp-action="@Model.BackAction"><i class="bi bi-arrow-left"></i> @Model.BackLabel</a>
+    }
+    @if (Model.Navigation.Section is not null || !string.IsNullOrWhiteSpace(Model.PageTitle))
+    {
+    <nav class="ged-crumbs" aria-label="Fil d'Ariane">
+        @if (Model.Navigation.Section is { } sectionName)
+        {
+            <span class="ged-crumbs__section">@sectionName</span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.PageTitle))
+        {
+            <span class="ged-crumbs__page" aria-current="page">@Model.PageTitle</span>
+        }
+    </nav>
+    }
+    <div class="ged-topbar-spacer"></div>
+
+    @* Without script, the search is this form. With script, js/shell/palette.js swaps it for the button that opens the palette (Ctrl K). *@
+    <form class="ged-topbar-search" asp-controller="Documents" asp-action="Index" method="get" data-palette-fallback>
+        <i class="bi bi-search"></i>
+        <input type="text" name="MotCle" placeholder="Rechercher un document, une référence..." aria-label="Rechercher un document" />
+    </form>
+    <button type="button" class="ged-search-trigger" data-palette-open hidden>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <span class="ged-search-trigger__label">Rechercher un document, une page…</span>
+        <kbd class="ged-kbd">Ctrl K</kbd>
+    </button>
+
+    <button type="button" class="ged-icon-btn" data-theme-toggle aria-label="Passer au thème sombre" title="Thème clair / sombre">
+        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+    </button>
+    <a class="ged-bell"
+       asp-controller="Notifications" asp-action="Index"
+       title="@(notificationsNonLues > 0 ? $"{notificationsNonLues} notification(s) non lue(s)" : "Notifications")"
+       aria-label="@(notificationsNonLues > 0 ? $"Notifications : {notificationsNonLues} non lue(s)" : "Notifications")">
+        <i class="bi bi-bell-fill"></i>
+        @if (notificationsNonLues > 0)
+        {
+            <span class="badge-count">@notificationsNonLues</span>
+        }
+    </a>
+    <div class="dropdown ged-account">
+        <button class="btn p-0 d-flex align-items-center gap-2 ged-account__trigger" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="ged-avatar ged-avatar--32">@etat.Initials</span>
+            <span class="ged-user-name">
+                <span class="ged-user-name__name">@etat.FullName</span>
+                <span class="ged-user-name__role">@etat.RoleLabel</span>
+            </span>
+            <i class="bi bi-chevron-down ged-account__chevron"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" asp-controller="User" asp-action="EditProfile"><i class="bi bi-person me-2"></i>Mon profil</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post" data-logout-form>
+                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</header>

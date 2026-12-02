@@ -1,0 +1,39 @@
+@model ged_banque.ViewModels.PublierVersionViewModel
+@{
+    ViewData["Title"] = "Publier une nouvelle version";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Documents</p>
+        <h1 class="ged-list-head__title">Publier une nouvelle version</h1>
+        <p class="ged-list-head__sub">
+            <span class="ged-ref">@Model.Reference</span> @Model.Titre
+        </p>
+    </div>
+</header>
+
+<form asp-action="PublierNouvelleVersion" method="post" enctype="multipart/form-data" class="ged-card ged-op-form" data-submit-once>
+    <div class="ged-op-form__body">
+        <input type="hidden" asp-for="DocumentId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Fichier" class="form-label"></label>
+            <input asp-for="Fichier" type="file" class="form-control" data-max-bytes="@ged_banque.Infrastructure.UploadLimits.MultipartBytes"
+                   accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.mp3,.wav,.mp4" />
+            <span asp-validation-for="Fichier" class="text-danger"></span>
+        </div>
+        <partial name="_UploadChecks" />
+    </div>
+    <div class="ged-op-form__actions">
+        <button type="submit" class="btn btn-primary">Publier la nouvelle version</button>
+        <a asp-action="Details" asp-route-id="@Model.DocumentId" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

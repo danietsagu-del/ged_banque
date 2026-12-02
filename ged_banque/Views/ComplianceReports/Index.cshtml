@@ -1,0 +1,106 @@
+@using ged_banque.Services.Compliance
+@model ged_banque.ViewModels.ComplianceReportsViewModel
+@{
+    ViewData["Title"] = "Conformité";
+    var report = Model.Report;
+    var table = report.Table;
+    var kinds = new[] { ComplianceReportKind.Access, ComplianceReportKind.Journal };
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration</p>
+        <h1 class="ged-list-head__title">Conformité</h1>
+        <p class="ged-list-head__sub">Deux rapports pour répondre à un contrôle : demandes d'accès et journal.</p>
+    </div>
+    <div class="ged-page-actions">
+        <a class="btn btn-outline-secondary" asp-action="Csv" asp-route-du="@Model.Period.From.ToString("yyyy-MM-dd")"
+           asp-route-au="@Model.Period.To.ToString("yyyy-MM-dd")" asp-route-rapport="@Model.Kind.Slug()">Exporter en CSV</a>
+    </div>
+</header>
+
+<form asp-action="Index" method="get" class="ged-card ged-cp-filters" role="search" aria-label="Choisir la période">
+    <input type="hidden" name="rapport" value="@Model.Kind.Slug()" />
+    <div class="ged-cp-filters__field">
+        <label class="form-label" for="du">Du</label>
+        <input type="date" id="du" name="du" value="@Model.FromValue" max="@Model.MaxDate" class="form-control"
+               aria-invalid="@(Model.PeriodError is null ? null : "true")" aria-describedby="@(Model.PeriodError is null ? null : "periodError")" />
+    </div>
+    <div class="ged-cp-filters__field">
+        <label class="form-label" for="au">Au</label>
+        <input type="date" id="au" name="au" value="@Model.ToValue" max="@Model.MaxDate" class="form-control"
+               aria-invalid="@(Model.PeriodError is null ? null : "true")" aria-describedby="@(Model.PeriodError is null ? null : "periodError")" />
+    </div>
+    <div class="ged-cp-filters__actions">
+        <button type="submit" class="btn btn-primary">Afficher la période</button>
+    </div>
+</form>
+
+@if (Model.PeriodError is { } periodError)
+{
+    <div class="ged-alert ged-alert-warning" role="alert" id="periodError">@periodError Le rapport affiché porte sur la période par défaut (les 30 derniers jours).</div>
+}
+
+<p class="ged-cp-period">Période : @Model.Period.Label (jour de fin inclus).</p>
+
+<nav aria-label="Rapports de conformité">
+    <ul class="nav nav-tabs ged-cp-tabs">
+        @foreach (var kind in kinds)
+        {
+            bool active = kind == Model.Kind;
+            <li class="nav-item">
+                <a class="nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" asp-action="Index"
+                   asp-route-du="@Model.Period.From.ToString("yyyy-MM-dd")" asp-route-au="@Model.Period.To.ToString("yyyy-MM-dd")"
+                   asp-route-rapport="@kind.Slug()">@kind.Title()</a>
+            </li>
+        }
+    </ul>
+</nav>
+
+@if (report.Note is { } note)
+{
+    <p class="ged-cp-note" data-auto-dismiss="6">@note</p>
+}
+
+<dl class="ged-dash-kpis ged-cp-figures">
+    @foreach (var figure in report.Figures)
+    {
+        <div class="ged-dash-kpi">
+            <dt class="ged-dash-kpi__label">@figure.Label</dt>
+            <dd class="ged-dash-kpi__value ged-cp-figure__value">@figure.Value</dd>
+        </div>
+    }
+</dl>
+
+@if (table.Rows.Count == 0)
+{
+    <div class="ged-alert ged-alert-info" role="status" data-auto-dismiss="6">@report.EmptyMessage</div>
+}
+else
+{
+    <div class="ged-card ged-cp-table"><div class="table-responsive">
+        <table class="table ged-table ged-row-hover align-middle">
+            <caption class="caption-top">@report.Caption</caption>
+            <thead>
+                <tr>
+                    @foreach (var header in table.Headers)
+                    {
+                        <th scope="col">@header</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in table.Rows)
+                {
+                    <tr>
+                        @foreach (var cell in row)
+                        {
+                            <td>@cell</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+}

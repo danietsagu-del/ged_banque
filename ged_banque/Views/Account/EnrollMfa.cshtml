@@ -1,0 +1,53 @@
+@model ged_banque.ViewModels.EnrollMfaViewModel
+@{
+    ViewData["Title"] = "Activer la vérification en deux étapes";
+    ViewData["AuthCardClass"] = "ged-auth-card--wide";
+    Layout = "_LayoutAuth";
+}
+<p class="ged-auth-card__eyebrow ged-rise ged-rise-1">Sécurité du compte</p>
+<h1 class="ged-auth-card__title ged-rise ged-rise-2">Activer la vérification en deux étapes</h1>
+
+@if (Model.RecoveryCodes is { Count: > 0 })
+{
+    <div class="ged-alert ged-alert-success" role="status">@(Model.AlreadyEnabled ? "Vos codes de récupération ont été renouvelés : les anciens ne fonctionnent plus." : "La vérification en deux étapes est activée.")</div>
+    <p><strong>Conservez ces codes de récupération en lieu sûr.</strong> Ils ne seront plus affichés ; chacun ne sert qu'une fois.</p>
+    <ul id="recovery-codes" class="ged-recovery-codes">
+        @foreach (var code in Model.RecoveryCodes)
+        {
+            <li><code>@code</code></li>
+        }
+    </ul>
+    <a href="/" class="btn btn-primary ged-auth-submit">Continuer</a>
+}
+else if (Model.AlreadyEnabled)
+{
+    @* The key is never shown again once the second factor is on: only the renewal of the recovery codes, with the password. *@
+    <div class="ged-alert ged-alert-info" role="status">La vérification en deux étapes est déjà active sur ce compte.</div>
+    <p>Pour changer de téléphone, demandez à un administrateur de réinitialiser votre deuxième facteur.</p>
+    <p>Vous pouvez renouveler vos codes de récupération : les anciens cesseront de fonctionner.</p>
+    <div asp-validation-summary="All" class="ged-alert ged-alert-danger" role="alert"></div>
+    <form asp-controller="Mfa" asp-action="RenewRecoveryCodes" method="post" class="ged-auth-form">
+        <label for="MotDePasse" class="form-label">Mot de passe</label>
+        <input id="MotDePasse" name="MotDePasse" type="password" autocomplete="current-password" class="form-control" required />
+        <button type="submit" class="btn btn-primary ged-auth-submit">Renouveler mes codes de récupération</button>
+    </form>
+}
+else
+{
+    <ol class="ged-enroll-steps">
+        <li>
+            <p>Installez une application d'authentification, puis scannez ce code.</p>
+            <img src="@Model.QrCodeDataUri" alt="Code QR à scanner avec l'application d'authentification" class="ged-qr" width="200" height="200" />
+            <p class="ged-enroll-key">Ou saisissez la clé : <code>@Model.SharedKey</code></p>
+        </li>
+        <li>
+            <div asp-validation-summary="ModelOnly" class="ged-alert ged-alert-danger" role="alert"></div>
+            <form asp-action="EnrollMfa" method="post" class="ged-auth-form">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control ged-code-input" autocomplete="one-time-code" inputmode="numeric" value="" />
+                <span asp-validation-for="Code" class="ged-field-error"></span>
+                <button type="submit" class="btn btn-primary ged-auth-submit">Activer</button>
+            </form>
+        </li>
+    </ol>
+}

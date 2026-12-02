@@ -1,0 +1,32 @@
+name: Vulnerable packages
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'   # every Monday, 05:00 UTC
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: List vulnerable packages (direct and transitive)
+        shell: bash
+        run: |
+          set +e
+          failed=0
+          for project in ged_banque/ged_banque.csproj tests/ged_banque.Tests/ged_banque.Tests.csproj; do
+            echo "=== ${project}"
+            output=$(dotnet list "${project}" package --vulnerable --include-transitive 2>&1)
+            echo "${output}"
+            # High and Critical findings fail the job; Low and Moderate are only reported.
+            if echo "${output}" | grep -E "(^|\s)(High|Critical)(\s|$)"; then
+              failed=1
+            fi
+          done
+          exit ${failed}

@@ -1,0 +1,59 @@
+@model ged_banque.Models.GuideUtilisation?
+@using ged_banque.Models.Enums
+@{
+    ViewData["Title"] = "Guide d'utilisation";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Aide</p>
+        <h1 class="ged-list-head__title">Guide d'utilisation</h1>
+    </div>
+    @if (User.IsInRole(RoleNames.AdministrateurIT))
+    {
+        <div class="ged-page-actions">
+            <a asp-action="Gerer" class="btn btn-primary">
+                <i class="bi bi-upload"></i> @(Model == null ? "Publier le guide" : "Remplacer le fichier")
+            </a>
+        </div>
+    }
+</header>
+
+@if (Model == null)
+{
+    <section class="ged-card ged-op-empty">
+        <span class="ged-op-empty__icon" aria-hidden="true"><i class="bi bi-book"></i></span>
+        <h2 class="ged-op-empty__title">Aucun guide publié</h2>
+        <p class="ged-op-empty__text">
+            Aucun guide d'utilisation n'a encore été publié.
+            @if (!User.IsInRole(RoleNames.AdministrateurIT))
+            {
+                <text> Un Administrateur doit d'abord le publier.</text>
+            }
+        </p>
+    </section>
+}
+else
+{
+    <section class="ged-card ged-card-pad ged-op-note">
+        <h2 class="ged-op-card-title">@Model.Titre</h2>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p>@Model.Description</p>
+        }
+        <p class="ged-op-meta mb-3">
+            <span>Fichier :</span>
+            <span class="ged-badge ged-badge-muted">@System.IO.Path.GetExtension(Model.NomFichierOriginal).TrimStart('.').ToUpper()</span>
+            <span>@Model.NomFichierOriginal</span>
+            <span>mis à jour le @((Model.DateDerniereMAJ ?? Model.DateCreation).ToString("dd/MM/yyyy HH:mm")) par @Model.PubliePar.Prenom @Model.PubliePar.Nom</span>
+        </p>
+        <div class="ged-page-actions">
+            <a asp-action="Previsualiser" class="btn btn-primary">
+                <i class="bi bi-eye"></i> Consulter
+            </a>
+            <a asp-action="Telecharger" class="btn btn-outline-secondary">
+                <i class="bi bi-download"></i> Télécharger le guide
+            </a>
+        </div>
+    </section>
+}

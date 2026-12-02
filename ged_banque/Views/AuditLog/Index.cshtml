@@ -1,0 +1,110 @@
+@model List<ged_banque.ViewModels.AuditLogItemViewModel>
+@using ged_banque.Models.Enums
+@using ged_banque.Services
+@{
+    ViewData["Title"] = "Journal d'audit";
+    var f = ViewData["Filtres"] as ged_banque.ViewModels.AuditLogFiltresViewModel ?? new();
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration</p>
+        <h1 class="ged-list-head__title">Journal d'audit</h1>
+        <p class="ged-list-head__sub">
+            Traçabilité des opérations sensibles réalisées dans la GED.
+            @ViewData["NombreTotal"] événement(s) au total : les 500 plus récents correspondant aux filtres sont affichés ci-dessous.
+        </p>
+    </div>
+</header>
+
+<form asp-action="Index" method="get" class="ged-card ged-audit-filters" role="search" aria-label="Filtrer le journal d'audit"
+      data-auto-filter data-results-target="#zoneResultats">
+    <div>
+        <label for="audit-type-action" class="form-label">Type d'action</label>
+        <select id="audit-type-action" name="TypeAction" class="form-select" asp-items="Html.GetEnumSelectList<TypeActionAudit>()">
+            <option value="">-- Tous --</option>
+        </select>
+    </div>
+    <div>
+        <label for="audit-resultat" class="form-label">Résultat</label>
+        <select id="audit-resultat" name="Resultat" class="form-select" asp-items="Html.GetEnumSelectList<ResultatAudit>()">
+            <option value="">-- Tous --</option>
+        </select>
+    </div>
+    <div>
+        <label for="audit-acteur" class="form-label">Acteur</label>
+        <input type="text" id="audit-acteur" name="Acteur" value="@f.Acteur" class="form-control" placeholder="Nom, prénom, email..." />
+    </div>
+    <div>
+        <label for="audit-cible" class="form-label">Cible</label>
+        <input type="text" id="audit-cible" name="Cible" value="@f.Cible" class="form-control" placeholder="Référence document..." />
+    </div>
+    <div>
+        <label for="audit-du" class="form-label">Du</label>
+        <input type="date" id="audit-du" name="DateDebut" value="@(f.DateDebut?.ToString("yyyy-MM-dd"))" class="form-control" title="Seule, cette date donne les événements de ce jour-là." />
+    </div>
+    <div>
+        <label for="audit-au" class="form-label">Au</label>
+        <input type="date" id="audit-au" name="DateFin" value="@(f.DateFin?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="ged-audit-filters__actions">
+        <button type="submit" class="btn btn-primary btn-sm">Filtrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Réinitialiser</a>
+    </div>
+</form>
+
+<div id="zoneResultats">
+    <div class="ged-card ged-admin-table ged-audit-table"><div class="table-responsive"><table class="ged-table ged-row-hover align-middle">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Acteur</th>
+                <th>Événement</th>
+                <th>Détails</th>
+                <th>Résultat</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td class="ged-audit-date">@a.DateHeure.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td class="ged-audit-actor">@a.Acteur</td>
+                    @* The action and its target share a cell: the details keep the room (they were squeezed to a few letters per line). *@
+                    <td class="ged-audit-event">
+                        <div class="ged-audit-action">@AuditLabels.For(a.TypeAction)</div>
+                        <div class="ged-admin-sub ged-audit-target">
+                        @if (a.DocumentId.HasValue)
+                        {
+                            <a asp-controller="Documents" asp-action="Details" asp-route-id="@a.DocumentId">@a.Cible</a>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(a.Cible) && a.Cible.Contains("@"))
+                        {
+                            <span>-</span>
+                        }
+                        else
+                        {
+                            @a.Cible
+                        }
+                        </div>
+                    </td>
+                    <td class="ged-audit-details">@a.Details</td>
+                    <td>
+                        @if (a.Resultat == ResultatAudit.Succes)
+                        {
+                            <span class="ged-badge ged-badge-success"><span class="ged-dot" aria-hidden="true"></span>Succès</span>
+                        }
+                        else
+                        {
+                            <span class="ged-badge ged-badge-danger"><span class="ged-dot" aria-hidden="true"></span>Échec</span>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr data-auto-dismiss="6"><td colspan="5" class="ged-table-empty">Aucun événement ne correspond à ces critères.</td></tr>
+            }
+        </tbody>
+    </table></div></div>
+</div>

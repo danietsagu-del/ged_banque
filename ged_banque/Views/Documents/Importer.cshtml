@@ -1,0 +1,205 @@
+@model ged_banque.ViewModels.ImportDocumentsViewModel
+@{
+    ViewData["Title"] = Model.TitrePage;
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Documents</p>
+        <h1 class="ged-list-head__title">@Model.TitrePage</h1>
+    </div>
+</header>
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<section class="ged-card ged-op-tools">
+    <h2>Importer depuis le serveur de fichiers</h2>
+
+    <form asp-action="AnalyserImportDossier" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-4">
+            <label class="form-label" for="sousDossier">Sous-dossier (facultatif)</label>
+            <input type="text" name="sousDossier" id="sousDossier" class="form-control"
+                   value="@Model.SousDossier" placeholder="ex. procedures/2018" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="directionParDefaut">Direction par défaut</label>
+            <select name="directionParDefaut" id="directionParDefaut" class="form-select">
+                <option value="">— déduite de l'arborescence —</option>
+                @foreach (var direction in Model.DirectionsDisponibles)
+                {
+                    <option value="@direction.Code" selected="@(Model.DirectionParDefaut == direction.Code)">
+                        @direction.Code — @direction.Nom
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="categorieParDefaut">Catégorie par défaut</label>
+            <select name="categorieParDefaut" id="categorieParDefaut" class="form-select">
+                <option value="">— déduite de l'arborescence —</option>
+                @foreach (var categorie in Model.CategoriesDisponibles)
+                {
+                    <option value="@categorie.Nom" selected="@(Model.CategorieParDefaut == categorie.Nom)">
+                        @categorie.Nom
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Parcourir</button>
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input type="checkbox" name="recursif" id="recursif" value="true" class="form-check-input"
+                       checked="@(Model.Recursif)" />
+                <input type="hidden" name="recursif" value="false" />
+                <label class="form-check-label small" for="recursif">
+                    Explorer aussi les sous-dossiers
+                </label>
+            </div>
+        </div>
+    </form>
+</section>
+
+<details class="ged-card ged-op-fold">
+    <summary>Autre méthode : importer à partir d'un fichier CSV de métadonnées</summary>
+    <div class="ged-op-fold__body">
+        <p class="ged-op-sub mb-3">
+            Utile lorsque les métadonnées d'origine (auteur, date exacte, catégorie) existent déjà dans un
+            inventaire et sont plus fiables que ce que l'arborescence permet de déduire. Les chemins du CSV
+            sont relatifs à la racine ci-dessus, ou absolus.
+        </p>
+        <form asp-action="AnalyserImport" method="post" enctype="multipart/form-data" class="row g-2 align-items-end" data-submit-once>
+            @Html.AntiForgeryToken()
+            <div class="col-md-8">
+                <label class="form-label" for="fichierSource">Fichier CSV des métadonnées</label>
+                <input type="file" name="fichierSource" id="fichierSource" class="form-control" accept=".csv,.txt" data-max-bytes="@ged_banque.Infrastructure.UploadLimits.MultipartBytes" required />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary">Analyser le CSV</button>
+                <a asp-action="TelechargerModeleImport" class="btn btn-outline-secondary">Modèle CSV</a>
+            </div>
+        </form>
+    </div>
+</details>
+
+@if (Model.Analyse != null)
+{
+    <div class="mb-3">
+        <h2 class="ged-op-card-title">Ce qui a été retrouvé</h2>
+        <p class="mb-2">
+            @if (Model.ModeDossier)
+            {
+                <text>Répertoire parcouru — @Model.Analyse.NombreLignes fichier(s) analysé(s) :</text>
+            }
+            else
+            {
+                <text>Fichier : <strong>@(Model.NomFichierSource ?? "source")</strong> — @Model.Analyse.NombreLignes ligne(s) :</text>
+            }
+            <span class="ged-badge ged-badge-success">@Model.Analyse.NombreValides à importer</span>
+            <span class="ged-badge ged-badge-muted">@Model.Analyse.NombreDejaImportes déjà dans la GED</span>
+            <span class="ged-badge ged-badge-danger">@Model.Analyse.NombreErreurs en erreur</span>
+        </p>
+        @if (!string.IsNullOrEmpty(Model.Analyse.MessageParcours))
+        {
+            <p class="ged-op-sub mb-1">@Model.Analyse.MessageParcours</p>
+        }
+        <p class="ged-op-sub">
+            Les documents déjà présents sont ignorés : le parcours peut être relancé autant de fois que
+            nécessaire sans créer de doublon.
+        </p>
+    </div>
+
+    <div class="ged-card ged-op-tablecard"><div class="table-responsive">
+        <table class="ged-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Référence</th>
+                    <th>Titre</th>
+                    <th>Catégorie</th>
+                    <th>Direction</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Fichier d'origine</th>
+                    <th>Verdict</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var ligne in Model.Analyse.Lignes)
+            {
+                <tr class="@(ligne.StatutLigne == StatutLigneImport.Erreur ? "ged-op-row--error" : ligne.StatutLigne == StatutLigneImport.DejaImporte ? "ged-op-row--done" : "")">
+                    <td>@ligne.NumeroLigne</td>
+                    <td>@ligne.Reference</td>
+                    <td>@ligne.Titre</td>
+                    <td>@ligne.Categorie</td>
+                    <td>@ligne.Direction</td>
+                    <td>@ligne.Date</td>
+                    <td>@ligne.Statut</td>
+                    <td class="ged-op-sub">@ligne.CheminFichier</td>
+                    <td>
+                        @switch (ligne.StatutLigne)
+                        {
+                            case StatutLigneImport.Valide:
+                                <span class="ged-badge ged-badge-success">Importable</span>
+                                break;
+                            case StatutLigneImport.DejaImporte:
+                                <span class="ged-badge ged-badge-muted">Déjà importé</span>
+                                break;
+                            default:
+                                <span class="ged-badge ged-badge-danger">Erreur</span>
+                                break;
+                        }
+                        <div class="ged-op-cell-note">@ligne.Message</div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+
+    @if (Model.Analyse.NombreValides > 0)
+    {
+        <form asp-action="@(Model.ModeDossier ? "ConfirmerImportDossier" : "ConfirmerImport")" method="post" id="formConfirmerImport">
+            @Html.AntiForgeryToken()
+            @if (Model.ModeDossier)
+            {
+                <input type="hidden" name="sousDossier" value="@Model.SousDossier" />
+                <input type="hidden" name="recursif" value="@Model.Recursif.ToString().ToLowerInvariant()" />
+                <input type="hidden" name="directionParDefaut" value="@Model.DirectionParDefaut" />
+                <input type="hidden" name="categorieParDefaut" value="@Model.CategorieParDefaut" />
+            }
+            else
+            {
+                <input type="hidden" name="identifiantImport" value="@Model.IdentifiantImport" />
+            }
+            <button type="submit" class="btn btn-success" id="btnConfirmerImport">
+                @Model.LibelleConfirmer (@Model.Analyse.NombreValides)
+            </button>
+        </form>
+    }
+    else
+    {
+        <div class="ged-alert ged-alert-warning">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <div>
+                Rien à importer.
+                @if (Model.Analyse.NombreDejaImportes > 0 && Model.Analyse.NombreErreurs == 0)
+                {
+                    <text>Tous les fichiers trouvés sont déjà présents dans la GED.</text>
+                }
+                else
+                {
+                    <text>
+                        Vérifiez les informations manquantes ci-dessus — une direction ou une catégorie par défaut
+                        suffit souvent à rendre les fichiers importables.
+                    </text>
+                }
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/pages/import.js" asp-append-version="true"></script>
+}

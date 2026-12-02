@@ -1,0 +1,168 @@
+/* GED components (ged-*): page header, cards, buttons, pills, tables, forms, stats, pagination, alerts, tabs, toasts. */
+
+.ged-page-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; gap: 16px; }
+.ged-page-header h1 { margin: 0; }
+.ged-page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ged-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r3); box-shadow: var(--sh-1);
+}
+.ged-card-pad { padding: 20px 22px; }
+.ged-card-head {
+  padding: 16px 22px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ged-card-head h2 { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0; }
+
+/* Buttons */
+.ged-btn {
+  --b-bg: var(--surface); --b-ink: var(--ink); --b-line: var(--line-2);
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
+  border-radius: 10px; font-weight: 550; font-size: 13.5px; cursor: pointer; white-space: nowrap;
+  color: var(--b-ink); background: var(--b-bg); border: 1px solid var(--b-line); box-shadow: var(--sh-1);
+  text-decoration: none; line-height: 1.2;
+  transition: transform var(--d1) var(--ease-out), box-shadow var(--d2) var(--ease-out), background-color var(--d2), border-color var(--d2);
+}
+.ged-btn:hover { color: var(--b-ink); transform: translateY(-1px); box-shadow: var(--sh-2); }
+.ged-btn:active { transform: translateY(0) scale(.98); transition-duration: calc(60ms * var(--slow)); }
+.ged-btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 9px; }
+.ged-btn-primary, .ged-btn-navy {
+  --b-bg: var(--primary); --b-ink: var(--primary-ink); --b-line: transparent;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .10), transparent);
+}
+.ged-btn-gold { --b-bg: var(--gold); --b-ink: var(--gold-ink); --b-line: transparent; }
+.ged-btn-secondary { --b-bg: var(--surface); --b-ink: var(--ink); --b-line: var(--line-2); }
+.ged-btn-danger { --b-ink: var(--danger); --b-line: color-mix(in oklab, var(--danger) 30%, transparent); }
+.ged-btn-danger:hover { background: var(--danger-bg); }
+.ged-icon-btn {
+  width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line-2);
+  background: var(--surface); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink-2); text-decoration: none; box-shadow: var(--sh-1);
+  transition: background-color var(--d2), color var(--d2);
+}
+.ged-icon-btn:hover { background: var(--surface-3); color: var(--ink); }
+.ged-icon-btn.danger { border-color: color-mix(in oklab, var(--danger) 30%, transparent); background: var(--danger-bg); color: var(--danger); }
+
+/* Pills */
+.ged-badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+  border-radius: 999px; font-size: 12px; font-weight: 550; white-space: nowrap;
+}
+.ged-badge-success { background: var(--ok-bg); color: var(--ok); }
+.ged-badge-warning { background: var(--warn-bg); color: var(--warn); }
+.ged-badge-danger  { background: var(--danger-bg); color: var(--danger); }
+.ged-badge-info    { background: var(--info-bg); color: var(--info); }
+.ged-badge-purple  { background: var(--violet-bg); color: var(--violet); }
+.ged-badge-muted   { background: var(--neutral-bg); color: var(--neutral); }
+.ged-badge-version { background: var(--surface-3); color: var(--ink-2); border-radius: 7px; padding: 0 8px; font-family: var(--mono); font-size: 11.5px; }
+.ged-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+/* Tables */
+.ged-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+/* A scrolling table holds its screen-reader-only text (absolutely positioned): without this it would be placed against the page
+   and widen it on a phone, whatever the card clips. */
+.table-responsive { position: relative; }
+.ged-table th {
+  font-weight: 600; font-size: 11.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em;
+  text-align: left; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.ged-table td { font-size: 13px; color: var(--ink); padding: 13px 16px; border-top: 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ged-table tbody tr:last-child td { border-bottom: 0; }
+.ged-table tbody tr { transition: background-color var(--d1); }
+.ged-table tbody tr:hover td { background: var(--surface-2); }
+.ged-table-empty { text-align: center; color: var(--ink-2); padding: 28px; }
+
+/* Form fields */
+.ged-label { display: block; font-size: 12.5px; font-weight: 550; color: var(--ink-2); margin-bottom: 6px; }
+.ged-input, .ged-select, .ged-textarea {
+  width: 100%; min-height: 40px; padding: 8px 13px; border-radius: 11px;
+  border: 1px solid var(--line-2); font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface);
+  transition: border-color var(--d2) var(--ease-out), box-shadow var(--d2) var(--ease-out);
+}
+.ged-input:focus, .ged-select:focus, .ged-textarea:focus {
+  outline: 2px solid transparent; border-color: var(--focus-ring); box-shadow: 0 0 0 4px var(--gold-soft);
+}
+.ged-field { margin-bottom: 16px; }
+
+/* Stat cards */
+.ged-stats { display: grid; gap: 16px; }
+.ged-stat-card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; }
+.ged-stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
+.ged-stat-value { font-size: 26px; font-weight: 650; color: var(--ink); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ged-stat-label { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+/* Pagination */
+.ged-pagination { display: flex; gap: 4px; }
+.ged-pagination a, .ged-pagination span {
+  min-width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--ink-2); font-size: 12.5px; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 8px;
+  transition: background-color var(--d2), color var(--d2);
+}
+.ged-pagination a:hover { background: var(--surface-3); color: var(--ink); }
+.ged-pagination .active { background: var(--primary); border-color: transparent; color: var(--primary-ink); font-weight: 650; }
+
+/* Alerts */
+.ged-alert { border-radius: 12px; padding: 12px 16px; font-size: 13px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; border: 1px solid transparent; }
+/* An element that goes away by itself (data-auto-dismiss: an alert, a note, an empty table row) fades out first. */
+.ged-dismissing { opacity: 0; transition: opacity .4s ease; }
+.ged-alert-success { background: var(--ok-bg); color: var(--ok); border-color: var(--bs-success-border-subtle); }
+.ged-alert-danger  { background: var(--danger-bg); color: var(--danger); border-color: var(--bs-danger-border-subtle); }
+.ged-alert-warning { background: var(--warn-bg); color: var(--warn); border-color: var(--bs-warning-border-subtle); }
+.ged-alert-info    { background: var(--info-bg); color: var(--info); border-color: var(--bs-info-border-subtle); }
+
+/* Tabs */
+.ged-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.ged-tab {
+  position: relative; padding: 10px 14px; border: none; background: none; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--ink-2); text-decoration: none;
+  transition: color var(--d2) var(--ease-out);
+}
+.ged-tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px;
+  background: var(--gold); transform: scaleX(0); transition: transform var(--d3) var(--ease-out);
+}
+.ged-tab:hover { color: var(--ink); }
+.ged-tab.active { color: var(--ink); font-weight: 600; }
+.ged-tab.active::after { transform: scaleX(1); }
+
+.ged-muted { color: var(--ink-2); }
+.ged-grid { display: grid; gap: 16px; }
+
+/* ---------- Toasts (behaviour: js/site.js) ---------- */
+.ged-toasts {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1090;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: auto; max-width: min(92vw, 560px); pointer-events: none;
+}
+.ged-toast {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  width: auto; max-width: 100%; padding: 12px 16px 12px 14px;
+  border-radius: 14px; background: var(--surface); color: var(--ink);
+  font-size: 13.5px; font-weight: 500; text-align: center;
+  border: 1px solid var(--line); box-shadow: var(--sh-3);
+  opacity: 0; transform: translateY(-16px) scale(.98);
+  transition: opacity var(--d3) var(--ease-out), transform var(--d3) var(--spring);
+}
+.ged-toast.ged-toast--show { opacity: 1; transform: translateY(0) scale(1); }
+.ged-toast.ged-toast--hide { opacity: 0; transform: translateY(-12px) scale(.98); }
+.ged-toast__icon {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 14px; line-height: 1;
+  background: var(--info-bg); color: var(--info);
+}
+.ged-toast__msg { flex: 0 1 auto; text-align: center; line-height: 1.4; }
+.ged-toast__close {
+  flex: 0 0 auto; border: none; background: none; cursor: pointer;
+  color: var(--ink-3); font-size: 20px; line-height: 1; padding: 0 0 0 4px;
+  opacity: .7; transition: opacity var(--d1) ease;
+}
+.ged-toast__close:hover { opacity: 1; }
+.ged-toast--succes .ged-toast__icon { background: var(--ok-bg); color: var(--ok); }
+.ged-toast--info .ged-toast__icon { background: var(--info-bg); color: var(--info); }
+.ged-toast--avertissement .ged-toast__icon { background: var(--warn-bg); color: var(--warn); }
+.ged-toast--erreur { border-color: var(--bs-danger-border-subtle); }
+.ged-toast--erreur .ged-toast__icon { background: var(--danger-bg); color: var(--danger); }
+

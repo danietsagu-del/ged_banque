@@ -1,0 +1,23 @@
+@model ged_banque.ViewModels.DocumentViewerModel
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
+@{
+    // Each file of the viewer with the hash of its own content (?v=...): a release never mixes an old file with a new one.
+    string Versioned(string path) => Url.Content("~" + FileVersions.AddFileVersionToPath(Context.Request.PathBase, path));
+}
+@* The PDF viewer core (contract: ged_banque-notes lots/a-viewer-contrat.md). Hooks kept stable for the presentation: data-ged-viewer,
+   the data-* attributes, the ged-viewer__* classes and the ged:viewer-ready / ged:read-progress / ged:viewer-error events.
+   Without JavaScript (or when pdf.js fails) the browser's own viewer is shown in a frame. *@
+<link rel="stylesheet" href="~/css/viewer/ged-viewer.css" asp-append-version="true" />
+<section class="ged-viewer" data-ged-viewer
+         data-src="@Model.Source"
+         data-document-id="@Model.DocumentId" data-version-id="@Model.VersionId" data-version-number="@Model.VersionNumber"
+         data-title="@Model.Title"
+         data-progress-module="@Versioned("/js/viewer/progress.mjs")"
+         data-pdfjs-module="@Versioned("/lib/pdfjs/pdf.min.mjs")"
+         data-pdfjs-worker="@Versioned("/lib/pdfjs/pdf.worker.min.mjs")"
+         aria-label="Document : @Model.Title">
+    <div class="ged-viewer__status" role="status" aria-live="polite">Chargement du document…</div>
+    <div class="ged-viewer__pages" tabindex="0"></div>
+    <noscript><iframe class="ged-viewer__fallback" src="@Model.Source" title="@Model.Title"></iframe></noscript>
+</section>
+<script type="module" src="~/js/viewer/ged-viewer.mjs" asp-append-version="true"></script>

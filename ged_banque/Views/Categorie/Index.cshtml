@@ -1,0 +1,64 @@
+﻿@model List<ged_banque.Models.Categorie>
+@{
+    ViewData["Title"] = "Catégories";
+    var groupes = Model
+        .GroupBy(c => c.TypeDocument)
+        .OrderBy(g => g.Key.Nom);
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration</p>
+        <h1 class="ged-list-head__title">Catégories thématiques</h1>
+        <p class="ged-list-head__sub">@Model.Count catégorie(s)</p>
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle catégorie</a>
+    </div>
+</header>
+
+@if (!Model.Any())
+{
+    <div class="ged-card ged-admin-table">
+        <div class="ged-list-empty">
+            <div class="ged-list-empty__art" aria-hidden="true"><i class="bi bi-tags"></i></div>
+            <p class="ged-list-empty__title">Aucune catégorie créée pour le moment.</p>
+        </div>
+    </div>
+}
+
+@foreach (var groupe in groupes)
+{
+    <section class="ged-card ged-admin-table ged-admin-group">
+        <div class="ged-card-head">
+            <h2 class="ged-admin-group__title">
+                <span class="ged-ref">@groupe.Key.CodeReference</span>
+                @groupe.Key.Nom
+                <span class="ged-admin-group__count">· @groupe.Count() catégorie(s)</span>
+            </h2>
+        </div>
+        <div class="table-responsive"><table class="ged-table ged-row-hover align-middle">
+            <thead><tr><th>Nom</th><th>Description</th><th class="ged-col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @foreach (var c in groupe.OrderBy(c => c.Nom))
+                {
+                    <tr>
+                        <td class="ged-admin-name">@c.Nom</td>
+                        <td class="ged-admin-desc">@c.Description</td>
+                        <td class="ged-col-actions">
+                            <div class="ged-row-actions">
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            data-confirm="Confirmer la suppression ?">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+}

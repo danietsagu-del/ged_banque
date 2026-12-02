@@ -1,0 +1,203 @@
+/* ================================================================
+   GED Banque : styles propres à certains écrans.
+   Le système de design vit dans css/design/ (jetons, pont Bootstrap, base, shell, composants).
+   ================================================================ */
+
+/* ─── Menu d'actions secondaires (⋮) des listes de documents ───────────────
+   Regroupe les actions rarement utilisées derrière une icône discrète, pour
+   ne laisser en évidence que l'action principale (publier). S'appuie sur le
+   composant dropdown de Bootstrap déjà chargé : fermeture au clic extérieur,
+   positionnement et accessibilité clavier sont donc gérés nativement. */
+.ged-menu-actions__declencheur {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0;
+  border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--surface); color: var(--ink-2); box-shadow: var(--sh-1);
+  font-size: 18px; line-height: 1; cursor: pointer;
+  transition: color var(--d1) ease, border-color var(--d1) ease, background-color var(--d1) ease;
+}
+.ged-menu-actions__declencheur:hover,
+.ged-menu-actions__declencheur:focus-visible,
+.ged-menu-actions__declencheur[aria-expanded="true"] {
+  color: var(--ink); border-color: color-mix(in oklab, var(--ink) 25%, var(--line-2)); background: var(--surface-3);
+}
+.ged-menu-actions .dropdown-menu { min-width: 240px; }
+
+/* Les entrées sont de simples liens texte, jamais des boutons. */
+.ged-menu-actions .dropdown-item {
+  /* Certaines entrées sont des <button> (export, impression) : elles doivent être
+     indiscernables des liens texte. */
+  border: 0; width: 100%; text-align: left; font-family: inherit;
+  display: flex; align-items: center; gap: 9px;
+  color: var(--ink); font-size: 13px; font-weight: 500; background: transparent;
+  transition: color var(--d1) ease, background-color var(--d1) ease;
+}
+.ged-menu-actions .dropdown-item:hover,
+.ged-menu-actions .dropdown-item:focus,
+.ged-menu-actions .dropdown-item:active { color: var(--ink); background: var(--surface-3); }
+.ged-menu-actions .dropdown-item i {
+  font-size: 14px;
+  color: var(--ink-3); /* l'icône reste discrète, le texte porte l'action */
+}
+.ged-menu-actions .dropdown-item:hover i { color: var(--gold); }
+
+/* Écrans étroits : le menu reste dans la fenêtre et l'en-tête peut passer
+   sur deux lignes sans que la barre d'actions ne déborde. */
+@media (max-width: 576px) {
+  .ged-menu-actions .dropdown-menu { min-width: 200px; }
+}
+
+/* ─── Sélection de documents à archiver depuis la liste ────────────────────
+   La colonne de cases n'apparaît qu'en mode archivage : la liste reste
+   ordinaire le reste du temps, et la mise en page ne bouge pas au moment de
+   la bascule (la colonne prend une largeur fixe). */
+.ged-col-selection { display: none; width: 36px; }
+.ged-selection-active .ged-col-selection { display: table-cell; }
+
+/* Filet de sécurité : si une ligne non archivable subsistait (le temps que la
+   recherche filtrée revienne), elle n'est pas proposée à la sélection. */
+.ged-selection-active .ged-ligne-non-archivable { display: none; }
+
+.ged-barre-selection {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 12px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); box-shadow: var(--sh-2);
+  font-size: 13px; color: var(--ink);
+}
+.ged-barre-selection i { color: var(--gold); margin-right: 4px; }
+.ged-barre-selection .text-muted { font-size: 12px; }
+
+@media (max-width: 576px) {
+  .ged-barre-selection { align-items: flex-start; flex-direction: column; }
+}
+
+/* Retrait d un groupe (ex style en ligne) */
+.ged-btn-tag { font-size: 0.6rem; }
+
+/* Fenêtre de rédaction de l'annonce par e-mail : panneau flottant en bas à droite, comme dans une messagerie
+   (plein écran sur téléphone). Comportement : js/annonce-compose.js. */
+.ged-compose {
+  position: fixed; right: 24px; bottom: 16px; z-index: 1045;
+  display: flex; flex-direction: column;
+  width: min(680px, calc(100vw - 32px)); height: min(660px, calc(100vh - 96px));
+  background: var(--surface); color: var(--ink); font-size: 14px;
+  border: 1px solid var(--line); border-radius: var(--r4);
+  box-shadow: var(--sh-3);
+  overflow: hidden;
+}
+
+/* Fermée (fiche du document) : la classe ci-dessus impose display:flex, l'attribut hidden doit rester le plus fort. */
+.ged-compose[hidden] { display: none; }
+
+.ged-compose__header {
+  display: flex; align-items: center; justify-content: space-between; flex: none;
+  height: 46px; padding: 0 8px 0 20px;
+  background: linear-gradient(180deg, #0E1B47, #0A1435); color: #E8EBF5;
+}
+
+.ged-compose__title { font-size: 13.5px; font-weight: 600; color: #fff; letter-spacing: .005em; }
+
+.ged-compose__controls { display: flex; align-items: center; gap: 2px; }
+
+.ged-compose__controls button,
+.ged-compose__controls a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px;
+  background: transparent; color: rgba(232, 235, 245, .75); font-size: 13px; text-decoration: none; cursor: pointer;
+  transition: background-color var(--d1), color var(--d1);
+}
+
+.ged-compose__controls button:hover,
+.ged-compose__controls a:hover { background: rgba(255, 255, 255, .10); color: #fff; }
+
+.ged-compose__form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; }
+
+.ged-compose__row { flex: none; margin: 0 20px; border-bottom: 1px solid var(--line); transition: border-color var(--d2), background-color var(--d2); }
+
+.ged-compose__row input,
+.ged-compose__row textarea {
+  display: block; width: 100%; min-height: 42px; padding: 11px 0; margin: 0;
+  border: 0; outline: 0; background: transparent; box-shadow: none; resize: none;
+  font: inherit; line-height: 20px; color: var(--ink);
+}
+
+.ged-compose__row textarea { overflow-y: auto; }
+
+/* The fields have no frame: the focused one is shown by its underline and a light background. */
+.ged-compose__row:focus-within { border-bottom-color: var(--focus-ring); background: var(--surface-2); }
+/* The message body has no frame: its keyboard focus is an outline drawn inside the window. */
+.ged-compose__corps:focus-visible { background: var(--surface-2); outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+/* The window's controls sit on its night header: their focus outline is gold. */
+.ged-compose__controls button:focus-visible,
+.ged-compose__controls a:focus-visible { outline-color: #D6B470; }
+
+.ged-compose__row input::placeholder,
+.ged-compose__row textarea::placeholder { color: var(--ink-3); opacity: 1; }
+
+.ged-compose__corps {
+  flex: 1 1 auto; min-height: 0; width: 100%; padding: 16px 20px; margin: 0;
+  border: 0; outline: 0; background: transparent; box-shadow: none; resize: none;
+  font: inherit; line-height: 1.55; color: var(--ink);
+}
+
+.ged-compose__erreur { display: block; flex: none; margin: 2px 20px 0; font-size: 12px; color: var(--danger); }
+.ged-compose__erreur:empty { display: none; }
+
+.ged-compose__erreurs { flex: none; margin: 0 20px 8px; padding: 8px 12px; border-radius: 10px; background: var(--danger-bg); color: var(--danger); font-size: 13px; }
+.ged-compose__erreurs:empty { display: none; }
+.ged-compose__erreurs ul { margin: 0; padding-left: 18px; }
+
+.ged-compose__pied { display: flex; align-items: center; flex: none; padding: 12px 16px 16px 20px; border-top: 1px solid var(--line); }
+
+.ged-compose__envoyer {
+  height: 40px; padding: 0 22px; border: 0; border-radius: 11px;
+  background: var(--primary); background-image: linear-gradient(180deg, rgba(255, 255, 255, .10), transparent);
+  color: var(--primary-ink); font: inherit; font-weight: 600; cursor: pointer; box-shadow: var(--sh-1);
+  transition: transform var(--d1) var(--ease-out), box-shadow var(--d2) var(--ease-out);
+}
+
+.ged-compose__envoyer:hover { transform: translateY(-1px); box-shadow: var(--sh-2); }
+.ged-compose__envoyer:disabled { opacity: .6; cursor: default; box-shadow: none; transform: none; }
+
+.ged-compose__corbeille {
+  display: inline-flex; align-items: center; justify-content: center; margin-left: auto;
+  width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent;
+  color: var(--ink-2); font-size: 16px; text-decoration: none; cursor: pointer;
+  transition: background-color var(--d1), color var(--d1);
+}
+
+.ged-compose__corbeille:hover { background: var(--danger-bg); color: var(--danger); }
+
+/* Réduite : seule la barre de titre reste. */
+.ged-compose.is-minimized { height: auto; }
+.ged-compose.is-minimized .ged-compose__form { display: none; }
+
+/* Agrandie : au milieu de l'écran. */
+.ged-compose.is-expanded { right: 8vw; bottom: 6vh; width: 84vw; height: 88vh; max-width: 1100px; max-height: none; }
+
+@media (max-width: 767.98px) {
+  .ged-compose, .ged-compose.is-expanded {
+    right: 0; bottom: 0; top: 0; left: 0; width: 100%; height: 100%; max-width: none; border-radius: 0;
+  }
+  .ged-compose [data-compose-expand], .ged-compose [data-compose-minimize] { display: none; }
+}
+
+/* Historique des e-mails d'annonce : le message tel qu'il a été envoyé (retours à la ligne conservés). */
+.ged-message-envoye { white-space: pre-wrap; max-width: 560px; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: 0.9rem; }
+
+/* Pages des demandes d'accès : une carte, des lignes compactes, un motif qui revient à la ligne */
+.ged-requests { overflow: hidden; }
+.ged-requests .ged-table th { padding: 10px 14px; }
+.ged-requests .ged-table td { padding: 9px 14px; vertical-align: middle; line-height: 1.35; }
+.ged-requests .small { font-size: 11.5px; }
+.ged-requests .btn-sm { --bs-btn-padding-y: 3px; --bs-btn-padding-x: 9px; --bs-btn-font-size: 12px; }
+.ged-requests .badge { font-size: 11px; font-weight: 600; }
+.ged-requests__num { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ged-requests__number { color: var(--ink); font-weight: 600; }
+/* The extraction line (the name of the file taken from the archive) wraps instead of widening the table. */
+.ged-requests__extract { overflow-wrap: anywhere; }
+.ged-requests__motif { max-width: 260px; overflow-wrap: anywhere; }
+
+/* The row under the cursor takes the light surface of the tables (Bootstrap's own hover variable: it also wins over the stripes) */
+.ged-row-hover > tbody > tr:hover > * { --bs-table-bg-state: var(--surface-3); }

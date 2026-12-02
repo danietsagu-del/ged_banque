@@ -1,0 +1,9 @@
+﻿@* The checks shown BEFORE a file is sent (type from the first bytes, size, SHA-256 computed by the browser). The panel is filled by
+   wwwroot/js/upload/upload-checks.mjs; the fingerprint travels in the hidden field and the server compares it with its own hash
+   (ClientFingerprint). Put it inside the form, after the file input (id "Fichier"). *@
+<div class="ged-upload-checks ged-rv-checks mb-3" data-upload-checks-for="Fichier" data-max-bytes="@ged_banque.Infrastructure.UploadLimits.MultipartBytes">
+    <p class="visually-hidden" aria-live="polite" data-upload-checks-summary></p>
+    <noscript><p class="text-muted small mb-0">Les contrôles du fichier (type, taille, empreinte) sont faits par le serveur à l'envoi.</p></noscript>
+</div>
+<input type="hidden" name="EmpreinteClient" />
+<script type="module" src="~/js/upload/upload-checks.mjs" asp-append-version="true"></script>

@@ -1,0 +1,55 @@
+/* Command palette (Ctrl K): a native <dialog> opened as a modal (js/shell/palette.js). */
+
+.ged-palette {
+  width: min(640px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 28vh));
+  margin: 14vh auto auto; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--r4); border: 1px solid var(--line-2);
+  background: var(--glass); color: var(--ink);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--sh-3);
+}
+.ged-palette:not([open]) { display: none; }
+.ged-palette[open] { animation: ged-palette-in calc(480ms * var(--slow)) var(--spring) both; }
+.ged-palette::backdrop {
+  background: rgba(8, 12, 26, .38);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: ged-palette-fade var(--d3) var(--ease-out) both;
+}
+@keyframes ged-palette-in { from { opacity: 0; transform: translateY(-12px) scale(.97); } }
+@keyframes ged-palette-fade { from { opacity: 0; } }
+
+.ged-palette__search { position: relative; flex: none; border-bottom: 1px solid var(--line); }
+.ged-palette__search > i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: 17px; }
+.ged-palette__input {
+  width: 100%; height: 58px; padding: 0 20px 0 52px; border: 0; background: transparent;
+  color: var(--ink); font: 500 16px var(--font);
+}
+/* The focus ring is drawn inside the field: the box's rounded edge would clip it outside. */
+.ged-palette__input:focus-visible { outline-offset: -6px; border-radius: 14px; }
+
+.ged-palette__list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+.ged-palette__section {
+  padding: 10px 12px 6px;
+  color: var(--ink-3); font-size: 11px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase;
+}
+.ged-palette__item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 11px; cursor: pointer;
+  color: var(--ink-2);
+}
+.ged-palette__item > i:first-child { font-size: 16px; min-width: 18px; text-align: center; }
+.ged-palette__label { color: var(--ink); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ged-palette__label mark { padding: 0 1px; border-radius: 3px; background: var(--gold-soft); color: inherit; }
+.ged-palette__item.is-selected { background: var(--surface-3); }
+.ged-palette__go {
+  margin-left: auto; color: var(--ink-3); opacity: 0; transform: translateX(-4px);
+  transition: opacity var(--d2) var(--ease-out), transform var(--d2) var(--ease-out);
+}
+.ged-palette__item.is-selected .ged-palette__go { opacity: 1; transform: none; }
+.ged-palette__empty { padding: 28px 12px; text-align: center; color: var(--ink-3); }
+
+.ged-palette__foot {
+  flex: none; display: flex; gap: 16px; padding: 10px 16px;
+  border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px;
+}
+@media (max-width: 576px) { .ged-palette__foot { display: none; } }

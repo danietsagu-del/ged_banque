@@ -1,0 +1,24 @@
+@model int
+@{
+    Layout = "_LayoutErreur";
+    ViewData["Title"] = $"Erreur {Model}";
+    var (titre, message) = Model switch
+    {
+        404 => ("Référence introuvable", "La page ou le document demandé n'existe pas ou a été déplacé."),
+        403 => ("Accès refusé", "Vous n'avez pas les droits nécessaires pour accéder à cette ressource."),
+        400 => ("Session expirée", "Votre session ou votre formulaire a expiré. Reconnectez-vous, puis recommencez."),
+        409 => ("Opération en cours", "Une opération identique est en cours, réessayez dans un instant."),
+        429 => ("Trop de tentatives", "Trop de tentatives ont été effectuées. Réessayez dans quelques minutes."),
+        500 => ("Erreur interne", "Une erreur est survenue. Veuillez réessayer plus tard."),
+        _ => ("Erreur", "Une erreur est survenue.")
+    };
+}
+
+<section class="ged-card ged-op-empty">
+    <p class="ged-op-empty__code" aria-hidden="true">@Model</p>
+    <h1 class="ged-op-empty__title"><span class="visually-hidden">Erreur @Model : </span>@titre</h1>
+    <p class="ged-op-empty__text">@message</p>
+    <div class="ged-op-empty__actions">
+        <a asp-controller="Documents" asp-action="Index" class="btn btn-primary">Retour aux documents</a>
+    </div>
+</section>

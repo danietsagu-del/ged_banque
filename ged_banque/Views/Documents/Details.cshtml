@@ -1,0 +1,280 @@
+﻿@model ged_banque.Models.Document
+@using ged_banque.Models.Enums
+@{
+    ViewData["Title"] = Model.Titre;
+    bool espaceSpecialise = ViewData["EspaceSpecialise"] as bool? == true;
+    var entreesArchiveZip = ViewData["EntreesArchiveZip"] as IReadOnlyList<ged_banque.Models.EntreeArchiveZip>
+        ?? new List<ged_banque.Models.EntreeArchiveZip>();
+    // Set for whoever may publish a version of this document and when it can be announced (see Details in the controller).
+    var announcementForm = ViewData["AnnouncementForm"] as ged_banque.ViewModels.PublicationAnnouncementViewModel;
+
+    var visibleVersions = Model.Versions
+        .Where(v => v.EstActive || ViewData["PeutVoirHistorique"] is true)
+        .OrderByDescending(v => v.NumeroVersion)
+        .ToList();
+    // The version in force (the list's definition: EstActive), else the newest one the person may see.
+    var readingVersion = visibleVersions.FirstOrDefault(v => v.EstActive) ?? visibleVersions.FirstOrDefault();
+    bool canArchive = ViewData["PeutModifier"] is true;
+    bool canUnblock = User.IsInRole(RoleNames.AdministrateurIT) && Model.EstBloque;
+}
+
+<header class="ged-page-header ged-list-head ged-doc-head">
+    <div class="ged-doc-head__main">
+        <p class="ged-eyebrow">Document</p>
+        <div class="ged-doc-head__meta">
+            <span class="ged-ref">@Model.Reference</span>
+            @if (Model.Statut == StatutDocument.EnCours)
+            {
+                <span class="ged-badge ged-badge-success"><span class="ged-dot" aria-hidden="true"></span>En ligne</span>
+            }
+            else
+            {
+                <span class="ged-badge ged-badge-muted"><span class="ged-dot" aria-hidden="true"></span>Archivé</span>
+            }
+            @if (Model.VisibleParTous)
+            {
+                <span class="ged-badge ged-badge-info">Visible par tous</span>
+            }
+            else
+            {
+                <span class="ged-badge ged-badge-warning"><i class="bi bi-lock" aria-hidden="true"></i>Restreint</span>
+            }
+            @if (Model.EstBloque)
+            {
+                <span class="ged-badge ged-badge-danger">Bloqué</span>
+            }
+        </div>
+        <h1 class="ged-list-head__title">@Model.Titre</h1>
+        <p class="ged-list-head__sub">
+            @Model.Direction.Nom <span aria-hidden="true">·</span> @Model.Categorie.Nom
+            <span aria-hidden="true">·</span> publié le @Model.DatePublication.ToString("dd/MM/yyyy")
+            par @Model.Employe.Prenom @Model.Employe.Nom
+        </p>
+    </div>
+    <div class="ged-page-actions ged-doc-head__actions">
+        @if (readingVersion != null)
+        {
+            <a asp-action="Previsualiser" asp-route-versionId="@readingVersion.Id" class="btn btn-primary">
+                <i class="bi bi-eye" aria-hidden="true"></i> Ouvrir le document
+            </a>
+        }
+        @if (canUnblock)
+        {
+            <form asp-action="Debloquer" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-success">Débloquer</button>
+            </form>
+        }
+        @if (canArchive)
+        {
+            if (Model.Statut == StatutDocument.Archive)
+            {
+                <form asp-action="Desarchiver" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-success">Réactiver ce document</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="Archiver" asp-route-id="@Model.Id" method="post" class="d-inline"
+                      data-confirm="Archiver définitivement ce document ? Son historique de versions restera consultable.">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Archiver ce document</button>
+                </form>
+            }
+        }
+    </div>
+</header>
+
+@if (Model.EstBloque)
+{
+    <div class="ged-alert ged-alert-danger" role="alert">
+        <span class="ged-badge ged-badge-danger">Bloqué</span>
+        <span>Ce document est bloqué : il n'est pas accessible aux utilisateurs.</span>
+    </div>
+}
+
+@if (Model.Statut == StatutDocument.Archive)
+{
+    <div class="ged-alert ged-alert-info" role="status" data-auto-dismiss="8">
+        <span class="ged-badge ged-badge-muted">Archivé</span>
+        <span>
+            Ce document est archivé@(Model.DateArchivage.HasValue ? $" depuis le {Model.DateArchivage.Value:dd/MM/yyyy}" : "").
+            Son historique de versions reste intégralement consultable.
+        </span>
+    </div>
+}
+
+<div class="ged-doc-layout">
+    <div class="ged-doc-main">
+        <section class="ged-card ged-doc-versions" aria-labelledby="ged-doc-versions-title">
+            <div class="ged-card-head ged-doc-card-head">
+                <h2 id="ged-doc-versions-title">Historique des versions</h2>
+                @if (ViewData["PeutPublierVersion"] is true)
+                {
+                    <div class="ged-doc-card-actions">
+                        @if (announcementForm != null && Model.Statut != StatutDocument.Archive && !Model.EstBloque)
+                        {
+                            if (announcementForm.AlreadySentAt.HasValue)
+                            {
+                                <span class="ged-doc-notified">
+                                    Version déjà notifiée le @announcementForm.AlreadySentAt.Value.ToString("dd/MM/yyyy à HH:mm") par @announcementForm.AlreadySentBy
+                                    (@announcementForm.AlreadySentCount destinataire(s))
+                                </span>
+                            }
+                            else
+                            {
+                                @* A link to the dedicated page: without JavaScript it still works; the script opens the panel over the fiche instead. *@
+                                <a asp-action="Annoncer" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary" data-compose-open="ged-compose">
+                                    <i class="bi bi-envelope"></i> Notifier par mail
+                                </a>
+                            }
+                        }
+                        <a asp-action="PublierNouvelleVersion" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+                            + Publier une nouvelle version
+                        </a>
+                    </div>
+                }
+            </div>
+            <div class="table-responsive"><table class="table table-sm ged-row-hover ged-table">
+                <thead>
+                    <tr><th>Version</th><th>Validité</th><th>Statut</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in visibleVersions)
+                    {
+                        <tr>
+                            <td><span class="ged-badge ged-badge-version">v@(v.NumeroVersion)</span></td>
+                            @* One column for the validity (the start, then the end underneath): two date columns made the table wider than its card. *@
+                            <td class="ged-doc-validity">
+                                <div>Du @v.DateDebutValidite.ToString("dd/MM/yyyy")</div>
+                                <div class="ged-doc-validity__end">@(v.DateFinValidite is { } fin ? "au " + fin.ToString("dd/MM/yyyy") : "en cours")</div>
+                            </td>
+                            <td>
+                                @if (v.EstActive)
+                                {
+                                    <span class="ged-badge ged-badge-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="ged-badge ged-badge-muted">Archivée</span>
+                                }
+                            </td>
+                            <td class="ged-doc-version-actions">
+                                <a asp-action="Previsualiser" asp-route-versionId="@v.Id" class="btn btn-sm btn-outline-secondary">Consulter</a>
+                                @if (ViewData["PeutTelecharger"] is true)
+                                {
+                                    <a asp-action="Telecharger" asp-route-versionId="@v.Id" class="btn btn-sm btn-outline-secondary">Télécharger</a>
+                                }
+                            </td>
+                        </tr>
+                        @* The fingerprint (64 characters) has its own row over the whole width: in the narrow "Version" cell it took eight lines. *@
+                        @if (!string.IsNullOrEmpty(v.Sha256))
+                        {
+                            <tr class="ged-doc-fp-row"><td colspan="4"><partial name="_VersionFingerprint" model="v" /></td></tr>
+                        }
+                    }
+                </tbody>
+            </table></div>
+        </section>
+
+        @if (entreesArchiveZip.Count > 0)
+        {
+            <section class="ged-card ged-doc-zip" aria-labelledby="ged-doc-zip-title">
+                <div class="ged-card-head"><h2 id="ged-doc-zip-title">Archives ZIP</h2></div>
+                <p class="ged-doc-zip__intro">
+                    Ce document a été inclus dans une archive d'archivage en masse. Une archive
+                    regroupe tous les documents d'une même opération.
+                </p>
+                @* A list, not a table: the names of the archive and of the file are long and have no spaces, they need the whole width. *@
+                <ul class="ged-doc-zip__list">
+                    @foreach (var entree in entreesArchiveZip)
+                    {
+                        <li>
+                            <div><code>@entree.ArchiveZip.NomFichier</code></div>
+                            @if (User.IsInRole(RoleNames.AdministrateurIT))
+                            {
+                                <div class="ged-doc-path">@entree.ArchiveZip.CheminFichier</div>
+                            }
+                            <div class="ged-doc-zip__detail">
+                                Fichier : <code>@entree.NomFichierDansZip</code> · v@(entree.NumeroVersion)
+                                · créée le @entree.ArchiveZip.DateArchivage.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+
+    <aside class="ged-doc-side" aria-label="Informations du document">
+        <section class="ged-card">
+            <div class="ged-card-head"><h2>Informations</h2></div>
+            <dl class="ged-doc-facts">
+                <div><dt>Référence</dt><dd><span class="ged-ref">@Model.Reference</span></dd></div>
+                <div><dt>Direction</dt><dd>@Model.Direction.Nom</dd></div>
+                <div><dt>Catégorie</dt><dd>@Model.Categorie.Nom</dd></div>
+                <div>
+                    <dt>Statut</dt>
+                    <dd>
+                        @if (Model.Statut == StatutDocument.EnCours)
+                        {
+                            <span class="ged-badge ged-badge-success"><span class="ged-dot" aria-hidden="true"></span>En ligne</span>
+                        }
+                        else
+                        {
+                            <span class="ged-badge ged-badge-muted"><span class="ged-dot" aria-hidden="true"></span>Archivé</span>
+                        }
+                    </dd>
+                </div>
+                @if (Model.DateArchivage.HasValue)
+                {
+                    <div><dt>Date d'archivage</dt><dd>@Model.DateArchivage.Value.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                }
+                @if (!espaceSpecialise)
+                {
+                    <div><dt>Type</dt><dd>@Model.TypeDocument.Nom</dd></div>
+                }
+                <div><dt>Publié par</dt><dd>@Model.Employe.Prenom @Model.Employe.Nom</dd></div>
+                <div><dt>Date de publication</dt><dd>@Model.DatePublication.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                <div>
+                    <dt>Visibilité</dt>
+                    <dd>
+                        @if (Model.VisibleParTous)
+                        {
+                            <span class="ged-badge ged-badge-success">Visible par tous</span>
+                        }
+                        else
+                        {
+                            <span class="ged-badge ged-badge-warning">Restreint à :</span>
+                            <span class="ged-doc-directions">@string.Join(", ", Model.DirectionsAutorisees.Select(d => d.Nom))</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </section>
+    </aside>
+</div>
+
+<p class="ged-doc-back"><a asp-action="Index" class="btn btn-primary">Retour</a></p>
+
+@{
+    bool composePossible = announcementForm != null && !announcementForm.AlreadySentAt.HasValue
+        && Model.Statut != StatutDocument.Archive && !Model.EstBloque;
+}
+@if (composePossible)
+{
+    // The panel stays closed until "Notifier par mail" is clicked; it comes back open when a send failed (the errors are inside).
+    ViewData["ComposeInline"] = true;
+    ViewData["ComposeOpen"] = ViewData["AnnouncementFormOpen"];
+    <partial name="_AnnouncementCompose" model="announcementForm" />
+}
+
+@section Scripts {
+    <script src="~/js/shell/morph.js" asp-append-version="true"></script>
+    @if (composePossible)
+    {
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        <script src="~/js/annonce-compose.js" asp-append-version="true"></script>
+    }
+}

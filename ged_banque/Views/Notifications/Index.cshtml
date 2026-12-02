@@ -1,0 +1,139 @@
+@model ged_banque.Services.NotificationsPage
+@using ged_banque.Models.Enums
+@{
+    ViewData["Title"] = "Notifications";
+    bool aDesNonLues = Model.Unread > 0;
+}
+
+@functions {
+    static string Icone(TypeNotification type) => type switch
+    {
+        TypeNotification.NouvelleDemandeAcces => "bi-envelope-paper",
+        TypeNotification.DemandeAccesAcceptee => "bi-check-circle",
+        TypeNotification.DemandeAccesRefusee => "bi-x-circle",
+        TypeNotification.DemandeAccesRevoquee => "bi-slash-circle",
+        TypeNotification.DocumentPublished => "bi-file-earmark-plus",
+        TypeNotification.AccessExpired => "bi-hourglass-bottom",
+        _ => "bi-bell"
+    };
+
+    static string Couleur(TypeNotification type) => type switch
+    {
+        TypeNotification.DemandeAccesAcceptee => "text-success",
+        TypeNotification.DemandeAccesRefusee => "text-danger",
+        TypeNotification.DemandeAccesRevoquee => "text-secondary",
+        TypeNotification.AccessExpired => "text-secondary",
+        _ => "text-primary"
+    };
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Mon compte</p>
+        <h1 class="ged-list-head__title">Notifications</h1>
+        <p class="ged-list-head__sub">
+            @Model.Total notification(s)
+            @if (aDesNonLues)
+            {
+                <span aria-hidden="true">·</span> <strong class="ged-list-head__unread">@Model.Unread non lue(s)</strong>
+            }
+        </p>
+    </div>
+    @if (aDesNonLues)
+    {
+        <div class="ged-page-actions">
+            <form asp-action="MarquerToutesLues" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-check2-all" aria-hidden="true"></i> Tout marquer comme lu</button>
+            </form>
+        </div>
+    }
+</header>
+
+@if (Model.Total == 0)
+{
+    <div class="ged-card">
+        <div class="ged-list-empty">
+            <div class="ged-list-empty__art" aria-hidden="true"><i class="bi bi-bell"></i></div>
+            <p class="ged-list-empty__title">Vous n'avez aucune notification.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="list-group ged-notifs">
+        @foreach (var n in Model.Items)
+        {
+            <div class="list-group-item ged-notif @(n.EstLue ? "" : "ged-notif--unread")">
+                <span class="ged-notif__icon @Couleur(n.Type)" aria-hidden="true"><i class="bi @Icone(n.Type)"></i></span>
+                <div class="ged-notif__body">
+                    <div class="ged-notif__title">
+                        @n.Titre
+                        @if (!n.EstLue)
+                        {
+                            <span class="ged-tag-new">Nouveau</span>
+                        }
+                    </div>
+                    <div class="ged-notif__date">@n.DateCreation.ToString("dd/MM/yyyy HH:mm")</div>
+                    <pre class="ged-notif__message">@n.Message</pre>
+                    @if (!string.IsNullOrEmpty(n.ErreurEmail))
+                    {
+                        <div class="ged-notif__mail ged-notif__mail--warn">
+                            Courriel non remis : @n.ErreurEmail
+                        </div>
+                    }
+                    else if (n.Type is TypeNotification.DocumentPublished or TypeNotification.AccessExpired)
+                    {
+                        @* in-app notifications only: no e-mail goes with a publication or an expiry *@
+                    }
+                    else if (n.EmailEnvoye)
+                    {
+                        <div class="ged-notif__mail">
+                            Courriel envoyé le @n.DateEnvoiEmail?.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="ged-notif__mail">Courriel en attente d'envoi</div>
+                    }
+                </div>
+                <div class="ged-notif__actions">
+                    @if (n.Type is TypeNotification.DocumentPublished && n.DocumentId.HasValue)
+                    {
+                        <a asp-controller="Documents" asp-action="Details" asp-route-id="@n.DocumentId" class="btn btn-sm btn-outline-primary">
+                            Ouvrir
+                        </a>
+                    }
+                    else if (n.Type == TypeNotification.NouvelleDemandeAcces)
+                    {
+                        <a asp-controller="DemandesAcces" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                            Traiter
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Documents" asp-action="MesDemandes" class="btn btn-sm btn-outline-primary">
+                            Mes demandes
+                        </a>
+                    }
+                    @if (!n.EstLue)
+                    {
+                        <form asp-action="MarquerLue" asp-route-id="@n.Id" asp-route-page="@Model.Page" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-link">Marquer comme lu</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.PageCount > 1)
+    {
+        <nav class="ged-list-pages small" aria-label="Pagination des notifications">
+            Page @Model.Page / @Model.PageCount (@Model.Total notifications) :
+            @if (Model.Page > 1) { <a asp-action="Index" asp-route-page="@(Model.Page - 1)">précédente</a> }
+            @if (Model.Page < Model.PageCount) { <a asp-action="Index" asp-route-page="@(Model.Page + 1)">suivante</a> }
+        </nav>
+    }
+}

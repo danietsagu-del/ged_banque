@@ -1,0 +1,28 @@
+@model ged_banque.ViewModels.PrevisualisationGuideViewModel
+@{
+    ViewData["Title"] = $"Aperçu - {Model.Titre}";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Guide d'utilisation</p>
+        <h1 class="ged-list-head__title">@Model.Titre</h1>
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Telecharger" class="btn btn-outline-secondary">Télécharger</a>
+        <a asp-action="Index" class="btn btn-primary">Retour</a>
+    </div>
+</header>
+
+<div class="ged-op-viewer">
+    @if (Model.EstImage)
+    {
+        <div class="ged-op-viewer__image">
+            <img src="@Url.Action("PrevisualiserFlux")" alt="@Model.Titre" />
+        </div>
+    }
+    else
+    {
+        <iframe src="@Url.Action("PrevisualiserFlux")" class="ged-op-viewer__frame" title="@Model.Titre"></iframe>
+    }
+</div>

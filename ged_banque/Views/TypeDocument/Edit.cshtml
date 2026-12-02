@@ -1,0 +1,69 @@
+﻿@model ged_banque.ViewModels.TypeDocumentViewModel
+@{
+    ViewData["Title"] = "Modifier le type de document";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration · Types de document</p>
+        <h1 class="ged-list-head__title">Modifier le type de document</h1>
+    </div>
+</header>
+
+<form asp-action="Edit" method="post" class="ged-card ged-card-pad ged-form">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <section class="ged-form__section" aria-labelledby="type-general">
+        <h2 class="ged-form__title" id="type-general">Général</h2>
+        <div class="ged-form__grid">
+            <div>
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" aria-describedby="typeHintAddress" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="CodeReference" class="form-label"></label>
+                <input asp-for="CodeReference" class="form-control" maxlength="10" placeholder="Ex. NSE, PRO" aria-describedby="typeHintAddress typeHintCode" />
+                <span asp-validation-for="CodeReference" class="text-danger"></span>
+                <div class="form-text" id="typeHintAddress">Verrouillé dès qu'un document existe. Renommer le type change aussi l'adresse de son espace (/espace/...) : les liens et favoris existants cesseront de fonctionner.</div>
+                <div class="form-text" id="typeHintCode">Les documents déjà publiés conservent leur ancienne référence. Seules les nouvelles publications utiliseront ce code.</div>
+            </div>
+            <div class="ged-form__wide">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control"></textarea>
+            </div>
+        </div>
+    </section>
+    <section class="ged-form__section" aria-labelledby="type-espace">
+        <h2 class="ged-form__title" id="type-espace">Espace dédié</h2>
+        <div class="form-check mb-3">
+            <input asp-for="EstEspaceDedie" class="form-check-input" />
+            <label asp-for="EstEspaceDedie" class="form-check-label"></label>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="ManagedByHumanResources" class="form-check-input" />
+            <label asp-for="ManagedByHumanResources" class="form-check-label"></label>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Slug))
+        {
+            <div class="mb-0">
+                <label class="form-label">Adresse de l'espace</label>
+                <div class="form-control-plaintext"><code>/espace/@Model.Slug</code></div>
+                <div class="form-text">
+                    Elle est dérivée du nom : modifier le nom change l'adresse, et les liens
+                    déjà partagés vers l'ancienne adresse cesseront de fonctionner.
+                </div>
+            </div>
+        }
+    </section>
+    <div class="ged-form__actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

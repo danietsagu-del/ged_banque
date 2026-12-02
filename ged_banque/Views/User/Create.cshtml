@@ -1,0 +1,70 @@
+@model ged_banque.ViewModels.CreateEmployeViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Nouveau compte";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration · Comptes utilisateurs</p>
+        <h1 class="ged-list-head__title">Créer un compte</h1>
+        <p class="ged-list-head__sub">Le matricule est attribué automatiquement.</p>
+    </div>
+</header>
+
+<form asp-action="Create" method="post" class="ged-card ged-card-pad ged-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <section class="ged-form__section" aria-labelledby="compte-identite">
+        <h2 class="ged-form__title" id="compte-identite">Identité</h2>
+        <div class="ged-form__grid">
+            <div>
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Prenom" class="form-label"></label>
+                <input asp-for="Prenom" class="form-control" />
+                <span asp-validation-for="Prenom" class="text-danger"></span>
+            </div>
+            <div class="ged-form__wide">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" value="" placeholder="exemple@africagoldenbank.com" autocomplete="off" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ged-form__section" aria-labelledby="compte-affectation">
+        <h2 class="ged-form__title" id="compte-affectation">Affectation</h2>
+        <div class="ged-form__grid">
+            <div>
+                <label asp-for="DirectionId" class="form-label"></label>
+                <select asp-for="DirectionId" class="form-select"
+                        asp-items="@(new SelectList(Model.DirectionsDisponibles, "Id", "Nom"))">
+                </select>
+            </div>
+            <div>
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select">
+                    @foreach (var r in Model.RolesDisponibles)
+                    {
+                        <option value="@r">@RoleNames.Label(r)</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <div class="ged-form__actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">Créer</button>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

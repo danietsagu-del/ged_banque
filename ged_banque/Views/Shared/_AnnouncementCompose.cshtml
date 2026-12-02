@@ -1,0 +1,62 @@
+@model ged_banque.ViewModels.PublicationAnnouncementViewModel
+@* The compose window of a mail client: a floating panel at the bottom right (full screen on a phone). Two uses:
+   - the page reached after a publication (Annoncer): always open, closing goes back to the fiche;
+   - the fiche itself (ComposeInline): closed until "Notifier par mail" is clicked, closing only hides it. *@
+@{
+    bool inline = ViewData["ComposeInline"] is true;
+    bool open = !inline || ViewData["ComposeOpen"] is true;
+}
+<section class="ged-compose" id="ged-compose" aria-label="Nouveau message" hidden="@(!open)">
+    <header class="ged-compose__header">
+        <span class="ged-compose__title">Nouveau message</span>
+        <span class="ged-compose__controls">
+            <button type="button" data-compose-minimize title="Réduire" aria-label="Réduire"><i class="bi bi-dash-lg"></i></button>
+            <button type="button" data-compose-expand title="Agrandir" aria-label="Agrandir"><i class="bi bi-arrows-angle-expand"></i></button>
+            @if (inline)
+            {
+                <button type="button" data-compose-close title="Fermer" aria-label="Fermer"><i class="bi bi-x-lg"></i></button>
+            }
+            else
+            {
+                <a asp-action="Details" asp-route-id="@Model.DocumentId" title="Fermer" aria-label="Fermer"><i class="bi bi-x-lg"></i></a>
+            }
+        </span>
+    </header>
+
+    <form asp-action="Annoncer" method="post" class="ged-compose__form" data-submit-once>
+        <input type="hidden" asp-for="DocumentId" />
+        <input type="hidden" asp-for="FromDetails" />
+
+        <div class="ged-compose__row">
+            <textarea asp-for="Recipients" rows="1" maxlength="5000" placeholder="Destinataires" aria-label="Destinataires" autocomplete="off"></textarea>
+        </div>
+        <span asp-validation-for="Recipients" class="ged-compose__erreur"></span>
+
+        <div class="ged-compose__row">
+            <input asp-for="Subject" maxlength="200" placeholder="Objet" aria-label="Objet" autocomplete="off" />
+        </div>
+        <span asp-validation-for="Subject" class="ged-compose__erreur"></span>
+
+        <textarea asp-for="Body" class="ged-compose__corps" maxlength="5000" aria-label="Message"></textarea>
+        <span asp-validation-for="Body" class="ged-compose__erreur"></span>
+
+        <p class="ged-compose__note small text-muted mb-0">
+            Le message est signé de votre nom par la GED. Les liens ne sont pas acceptés, sauf ceux vers la GED (le texte proposé contient celui du document).
+        </p>
+
+        <div asp-validation-summary="ModelOnly" class="ged-compose__erreurs"></div>
+
+        <footer class="ged-compose__pied">
+            <button type="submit" class="ged-compose__envoyer">Envoyer</button>
+            @if (inline)
+            {
+                <button type="button" class="ged-compose__corbeille" data-compose-close title="Fermer" aria-label="Fermer"><i class="bi bi-trash3"></i></button>
+            }
+            else
+            {
+                <a asp-action="Details" asp-route-id="@Model.DocumentId" class="ged-compose__corbeille"
+                   title="Annuler et fermer" aria-label="Annuler et fermer"><i class="bi bi-trash3"></i></a>
+            }
+        </footer>
+    </form>
+</section>

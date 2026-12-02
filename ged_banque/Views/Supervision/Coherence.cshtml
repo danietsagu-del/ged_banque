@@ -1,0 +1,167 @@
+@model ged_banque.ViewModels.CoherenceStockageViewModel
+@using ged_banque.Models.Enums
+@using ged_banque.Services
+@using ged_banque.ViewModels
+@{
+    ViewData["Title"] = "Cohérence base / stockage";
+
+}
+
+<header class="ged-page-header ged-dash-head">
+    <div>
+        <p class="ged-eyebrow">Supervision</p>
+        <h1 class="ged-list-head__title">Cohérence base / stockage</h1>
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Index" class="btn btn-primary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à la supervision</a>
+    </div>
+</header>
+
+<p class="ged-dash-intro">
+    Comparaison entre les fichiers référencés en base et ceux réellement présents sur le serveur de fichiers (inventaire complet).
+</p>
+
+<div class="ged-dash-kpis ged-dash-kpis--four">
+    <div class="ged-dash-kpi"><p class="ged-dash-kpi__value">@Model.NombreVersions</p><p class="ged-dash-kpi__label">versions en base</p></div>
+    <div class="ged-dash-kpi"><p class="ged-dash-kpi__value">@Model.NombreFichiersStockage</p><p class="ged-dash-kpi__label">fichiers dans le stockage</p></div>
+    <div class="ged-dash-kpi @(Model.Problemes.Total > 0 ? "is-bad" : "is-good")"><p class="ged-dash-kpi__value">@Model.Problemes.Total</p><p class="ged-dash-kpi__label">versions à problème</p></div>
+    <div class="ged-dash-kpi @(Model.VersionsPerdues.Total > 0 ? "is-bad" : "is-good")"><p class="ged-dash-kpi__value">@Model.VersionsPerdues.Total</p><p class="ged-dash-kpi__label">versions perdues</p></div>
+</div>
+
+<form asp-action="VerifierEmpreintes" method="post" class="ged-dash-check" data-confirm="Contrôler l'empreinte de tous les fichiers ? Cela peut prendre du temps sur un gros stock.">
+    <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-fingerprint" aria-hidden="true"></i> Contrôler toutes les empreintes</button>
+    <span>Le contrôle nocturne n'en examine qu'un trentième par nuit.</span>
+</form>
+
+@if (Model.ToutEstCoherent)
+{
+    <div class="ged-alert ged-alert-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><div>Aucune incohérence : chaque version a son fichier, et aucun fichier n'est laissé sans référence.</div></div>
+}
+
+@if (Model.Problemes.Total > 0)
+{
+    <section class="ged-card ged-dash-card ged-dash-issue-section">
+    <div class="ged-dash-card__head"><h2 class="ged-dash-h3">Versions à problème</h2></div>
+    <p>Ces documents peuvent échouer au téléchargement ou à l'archivage.</p>
+    <div class="table-responsive">
+        <table class="ged-table">
+            <thead><tr><th>Référence</th><th>Version</th><th>Statut</th><th>Problème</th><th>Chemin enregistré</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var v in Model.Problemes.Items)
+            {
+                <tr class="@(v.Kind == VersionIssueKind.StalePath ? "ged-dash-issue-row--warning" : "ged-dash-issue-row--danger")">
+                    <td>
+                        <a asp-controller="Documents" asp-action="Details" asp-route-id="@v.DocumentId">@v.Reference</a>
+                        <div class="small text-muted">@v.Title</div>
+                    </td>
+                    <td>v@(v.Number) @(v.IsActive ? "(active)" : "")</td>
+                    <td>@(v.Status == StatutDocument.Archive ? "Archivé" : "En cours")</td>
+                    <td class="small">
+                        @switch (v.Kind)
+                        {
+                            case VersionIssueKind.Missing: <span class="ged-dash-bad">fichier absent du stockage</span> break;
+                            case VersionIssueKind.StalePath: <span>chemin périmé : fichier trouvé dans <code>@v.FoundAt</code></span> break;
+                            case VersionIssueKind.Empty: <span class="ged-dash-bad">fichier vide</span> break;
+                            case VersionIssueKind.SizeDiffers: <span class="ged-dash-bad">taille anormale (@v.Detail)</span> break;
+                            default: <span class="ged-dash-bad">empreinte différente</span> break;
+                        }
+                    </td>
+                    <td class="small"><code>@v.RecordedPath</code></td>
+                    <td>
+                        @if (v.Kind == VersionIssueKind.StalePath)
+                        {
+                            <form asp-action="Reparer" method="post"><input type="hidden" name="versionId" value="@v.VersionId" /><button class="btn btn-sm btn-outline-primary" type="submit">Réparer</button></form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_PagerCoherence" model='new PagerViewModel("pp", Model.Problemes.Page, Model.Problemes.PageCount, Model)' />
+    </section>
+}
+
+@if (Model.VersionsPerdues.Total > 0)
+{
+    <section class="ged-card ged-dash-card ged-dash-issue-section">
+    <div class="ged-dash-card__head"><h2 class="ged-dash-h3">Versions perdues</h2> <span class="ged-badge ged-badge-danger">bloquant</span></div>
+    <p>
+        Fichiers d'un document existant que plus aucune version ne référence (cas d'une base restaurée plus ancienne que le partage).
+        « Rattacher » en fait une version <strong>historique</strong> (jamais active) sous le numéro que vous saisissez : il doit être libre.
+    </p>
+    <div class="table-responsive">
+        <table class="ged-table">
+            <thead><tr><th>Document</th><th>Fichier</th><th>Taille</th><th>Dernière écriture</th><th>Rattacher comme version n°</th></tr></thead>
+            <tbody>
+            @foreach (var l in Model.VersionsPerdues.Items)
+            {
+                <tr>
+                    <td><a asp-controller="Documents" asp-action="Details" asp-route-id="@l.DocumentId">@l.Reference</a></td>
+                    <td class="small"><code>@l.LogicalPath</code></td>
+                    <td class="small">@l.Length octets</td>
+                    <td class="small">@l.LastWriteUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <form asp-action="Rattacher" method="post" class="ged-dash-attach" data-confirm="Rattacher ce fichier comme version historique de ce document ?">
+                            <input type="hidden" name="documentId" value="@l.DocumentId" />
+                            <input type="hidden" name="chemin" value="@l.LogicalPath" />
+                            <input type="number" name="numero" min="1" class="form-control form-control-sm" aria-label="Numéro de version" required />
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Rattacher</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_PagerCoherence" model='new PagerViewModel("pl", Model.VersionsPerdues.Page, Model.VersionsPerdues.PageCount, Model)' />
+    </section>
+}
+
+@if (Model.Orphelins.Total > 0)
+{
+    <section class="ged-card ged-dash-card ged-dash-issue-section">
+    <div class="ged-dash-card__head"><h2 class="ged-dash-h3">Orphelins de création (candidats à la quarantaine)</h2></div>
+    <p>
+        Fichiers de <code>document/&lt;identifiant&gt;/</code> dont l'identifiant ne correspond à aucun document, vieux de plus de 24 h et
+        référencés par rien (ni version, ni guide, ni ZIP). La quarantaine les déplace dans <code>quarantaine/</code> : ils ne sont jamais supprimés.
+    </p>
+    <div class="table-responsive">
+        <table class="ged-table">
+            <thead><tr><th>Fichier</th><th>Taille</th><th>Dernière écriture</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var o in Model.Orphelins.Items)
+            {
+                <tr>
+                    <td class="small"><code>@o.LogicalPath</code></td>
+                    <td class="small">@o.Length octets</td>
+                    <td class="small">@o.LastWriteUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <form asp-action="MettreEnQuarantaine" method="post" data-confirm="Déplacer ce fichier en quarantaine ?">
+                            <input type="hidden" name="chemin" value="@o.LogicalPath" />
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Mettre en quarantaine</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_PagerCoherence" model='new PagerViewModel("po", Model.Orphelins.Page, Model.Orphelins.PageCount, Model)' />
+    </section>
+}
+
+@if (Model.AutresFichiers.Total > 0)
+{
+    <section class="ged-card ged-dash-card ged-dash-issue-section">
+    <div class="ged-dash-card__head"><h2 class="ged-dash-h3">Autres fichiers sans référence</h2></div>
+    <p>Signalés seulement : jamais supprimés ni déplacés automatiquement. Les copies temporaires des demandes d'accès sont exclues.</p>
+    <ul class="ged-dash-files">
+        @foreach (var f in Model.AutresFichiers.Items)
+        {
+            <li><code>@f</code></li>
+        }
+    </ul>
+    <partial name="_PagerCoherence" model='new PagerViewModel("pa", Model.AutresFichiers.Page, Model.AutresFichiers.PageCount, Model)' />
+    </section>
+}

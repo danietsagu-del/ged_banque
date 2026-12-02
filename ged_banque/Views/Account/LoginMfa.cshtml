@@ -1,0 +1,20 @@
+@model ged_banque.ViewModels.LoginMfaViewModel
+@{
+    ViewData["Title"] = "Vérification en deux étapes";
+    Layout = "_LayoutAuth";
+}
+<p class="ged-auth-card__eyebrow ged-rise ged-rise-1">Connexion</p>
+<h1 class="ged-auth-card__title ged-rise ged-rise-2">Vérification en deux étapes</h1>
+<p class="ged-auth-card__sub ged-rise ged-rise-3">Saisissez le code à 6 chiffres affiché par votre application d'authentification.</p>
+
+<div asp-validation-summary="ModelOnly" class="ged-alert ged-alert-danger" role="alert"></div>
+<form asp-action="LoginMfa" method="post" class="ged-auth-form ged-rise ged-rise-4">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label asp-for="Code" class="form-label"></label>
+    <input asp-for="Code" class="form-control ged-code-input" autocomplete="one-time-code" inputmode="numeric" autofocus value="" />
+    <button type="submit" class="btn btn-primary ged-auth-submit">Valider</button>
+</form>
+<p class="ged-auth-foot ged-rise ged-rise-5">
+    <i class="bi bi-key" aria-hidden="true"></i>
+    <a asp-action="LoginRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">Utiliser un code de récupération</a>
+</p>

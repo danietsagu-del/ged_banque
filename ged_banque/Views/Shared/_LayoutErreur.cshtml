@@ -1,0 +1,19 @@
+@* Layout of the error pages. It touches NOTHING that needs the database (no menu, no counters, no user lookup):
+   an error page must still render when the database is the very thing that failed. *@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GED Banque</title>
+    @* Blocking on purpose, before the styles: the theme chosen in this browser is set before the first paint (no flash). *@
+    <script src="~/js/shell/theme-boot.js" asp-append-version="true"></script>
+    <partial name="_DesignStyles" />
+</head>
+<body>
+    <main class="ged-op-errorpage">
+        <div class="ged-op-errorpage__brand"><i class="bi bi-folder-fill" aria-hidden="true"></i><span>GED Banque</span></div>
+        @RenderBody()
+    </main>
+</body>
+</html>

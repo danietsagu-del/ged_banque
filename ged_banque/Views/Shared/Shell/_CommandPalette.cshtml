@@ -1,0 +1,19 @@
+@* The command palette (Ctrl K): a native modal dialog, filled by js/shell/palette.js from the sidebar's own links (so it offers
+   exactly what the role may open) and a few actions. Nothing here is sent to the server but the document search, a plain GET. *@
+<dialog class="ged-palette" id="gedPalette" aria-label="Recherche et navigation"
+        data-search-url="@Url.Action("Index", "Documents")"
+        data-profile-url="@Url.Action("EditProfile", "User")"
+        data-notifications-url="@Url.Action("Index", "Notifications")">
+    <div class="ged-palette__search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="text" class="ged-palette__input" placeholder="Rechercher un document, une page, une action…"
+               role="combobox" aria-expanded="true" aria-controls="gedPaletteList" aria-autocomplete="list" autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="ged-palette__list" id="gedPaletteList" role="listbox" aria-label="Résultats"></div>
+    <div class="ged-palette__status visually-hidden" role="status" aria-live="polite"></div>
+    <div class="ged-palette__foot" aria-hidden="true">
+        <span><kbd class="ged-kbd">↑↓</kbd> naviguer</span>
+        <span><kbd class="ged-kbd">Entrée</kbd> ouvrir</span>
+        <span><kbd class="ged-kbd">Échap</kbd> fermer</span>
+    </div>
+</dialog>

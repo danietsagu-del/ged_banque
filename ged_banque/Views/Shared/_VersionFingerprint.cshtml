@@ -1,0 +1,6 @@
+﻿@model ged_banque.Models.VersionDocument
+@* The SHA-256 fingerprint recorded when the version was stored; an older version may have none (nothing is shown then). *@
+@if (!string.IsNullOrEmpty(Model.Sha256))
+{
+    <div class="ged-rv-fingerprint">Empreinte SHA-256 : <code class="font-monospace text-break">@Model.Sha256</code></div>
+}

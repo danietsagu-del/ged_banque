@@ -1,0 +1,147 @@
+@model ged_banque.ViewModels.CreateDocumentViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = Model.TypeVerrouille ? Model.TitreFormulaire : "Nouveau document";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Documents</p>
+        <h1 class="ged-list-head__title">@Model.TitreFormulaire</h1>
+    </div>
+</header>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="ged-card ged-op-form" data-submit-once>
+    <div class="ged-op-form__body">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Titre" class="form-label"></label>
+        <input asp-for="Titre" class="form-control" />
+        <span asp-validation-for="Titre" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DirectionId" class="form-label"></label>
+        <select asp-for="DirectionId" class="form-select" disabled="@Model.DirectionVerrouillee"
+                asp-items="@(new SelectList(Model.DirectionsDisponibles, "Id", "Nom"))">
+            <option value="">-- Sélectionner --</option>
+        </select>
+        @if (Model.DirectionVerrouillee)
+        {
+            <input type="hidden" asp-for="DirectionId" />
+            <div class="form-text">Vous publiez pour votre direction.</div>
+        }
+    </div>
+    <div class="mb-3">
+        <label asp-for="CategorieId" class="form-label"></label>
+        <select asp-for="CategorieId" class="form-select" id="selectCategorie"
+                data-url-categories="@Url.Action("ParType", "Categorie")"
+                asp-items="@(new SelectList(Model.CategoriesDisponibles, "Id", "Nom"))">
+            <option value="">-- Sélectionner --</option>
+        </select>
+        @if (!Model.TypeVerrouille)
+        {
+            <div class="form-text">Choisissez d'abord le type de document ci-dessous.</div>
+        }
+    </div>
+    @if (Model.TypeVerrouille)
+    {
+        <input type="hidden" asp-for="TypeDocumentId" />
+        <div class="mb-3">
+            <label class="form-label">Type de document</label>
+            <input class="form-control" value="@Model.TypeNomAffiche" readonly />
+        </div>
+    }
+    else
+    {
+        <div class="mb-3">
+            <label asp-for="TypeDocumentId" class="form-label"></label>
+            <select asp-for="TypeDocumentId" class="form-select" id="selectTypeDocument"
+                    asp-items="@(new SelectList(Model.TypesDisponibles, "Id", "Nom"))">
+                <option value="">-- Sélectionner --</option>
+            </select>
+        </div>
+    }
+    <div class="mb-3">
+        <label asp-for="Fichier" class="form-label"></label>
+        <input asp-for="Fichier" type="file" class="form-control" data-max-bytes="@ged_banque.Infrastructure.UploadLimits.MultipartBytes"
+               accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.mp3,.wav,.mp4" />
+        <span asp-validation-for="Fichier" class="text-danger"></span>
+    </div>
+    <partial name="_UploadChecks" />
+
+    <h2 class="ged-op-form__section">Accès et visibilité</h2>
+
+    @{
+        var groupesSelectionnesIds = Model.DirectionsAutoriseesIds ?? new List<Guid>();
+    }
+
+    <div class="mb-3">
+        <label class="form-label">Qui peut accéder à ce document ?</label>
+
+        <div class="ged-op-choice">
+            <input class="form-check-input" type="radio" name="VisibleParTous"
+                   id="visibiliteTous" value="true" @(Model.VisibleParTous ? "checked" : "") />
+            <label class="form-check-label" for="visibiliteTous">
+                <strong>Tout le monde</strong>
+                <span class="ged-op-choice__hint">Le document sera visible par tous les utilisateurs.</span>
+            </label>
+        </div>
+
+        <div class="ged-op-choice">
+            <input class="form-check-input" type="radio" name="VisibleParTous"
+                   id="visibiliteGroupes" value="false" @(!Model.VisibleParTous ? "checked" : "") />
+            <label class="form-check-label" for="visibiliteGroupes">
+                <strong>Sélectionner des groupes</strong>
+                <span class="ged-op-choice__hint">Le document sera visible uniquement par les groupes sélectionnés.</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="mb-3 @(Model.VisibleParTous ? "d-none" : "")" id="blocGroupes">
+        <label class="form-label">Groupes autorisés <span class="text-danger">*</span></label>
+
+        <div id="conteneurGroupes" class="form-control ged-op-tags">
+            @foreach (var dirId in groupesSelectionnesIds)
+            {
+                var direction = Model.DirectionsDisponibles.FirstOrDefault(d => d.Id == dirId);
+                if (direction != null)
+                {
+                    <span class="badge bg-primary d-inline-flex align-items-center gap-2 py-2 px-2"
+                          data-id="@direction.Id" data-nom="@direction.Nom">
+                        @direction.Nom
+                        <button type="button" class="btn-close btn-close-white btn-tag-retirer ged-btn-tag" aria-label="Retirer"></button>
+                        <input type="hidden" name="DirectionsAutoriseesIds" value="@direction.Id" />
+                    </span>
+                }
+            }
+        </div>
+
+        <select id="selecteurGroupe" class="form-select mt-2">
+            <option value="">-- Ajouter un groupe --</option>
+            @foreach (var direction in Model.DirectionsDisponibles)
+            {
+                if (!groupesSelectionnesIds.Contains(direction.Id))
+                {
+                    <option value="@direction.Id" data-nom="@direction.Nom">@direction.Nom</option>
+                }
+            }
+        </select>
+
+        <span asp-validation-for="DirectionsAutoriseesIds" class="text-danger"></span>
+    </div>
+
+    </div>
+    <div class="ged-op-form__actions">
+        <button type="submit" class="btn btn-primary">Publier</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+</form>
+
+<script src="~/js/pages/document-create.js" asp-append-version="true"></script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

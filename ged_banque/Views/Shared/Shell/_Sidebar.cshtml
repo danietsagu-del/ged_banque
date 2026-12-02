@@ -1,0 +1,120 @@
+@model ged_banque.ViewModels.ShellViewModel
+@{
+    var etat = Model.State;
+    var nav = Model.Navigation;
+    // aria-current only on the current page (a null value leaves the attribute out).
+    string? Current(bool active) => active ? "page" : null;
+}
+<aside class="ged-sidebar" id="gedSidebar">
+    <a class="ged-brand" asp-controller="Documents" asp-action="Index">
+        <span class="ged-brand-logo"><i class="bi bi-folder-fill"></i></span>
+        <span>
+            <span class="ged-brand-title">GED</span><br />
+            <span class="ged-brand-sub">Gestion Électronique<br />des Documents</span>
+        </span>
+    </a>
+
+    <nav class="ged-nav" aria-label="Navigation principale">
+        @* One gold marker that slides to the active link (js/shell/nav-indicator.js); without script, the active link keeps its own mark. *@
+        <span class="ged-nav-indicator" aria-hidden="true"></span>
+
+        @* ── Documents: the dedicated spaces come from the database (a type created later appears here by itself) ── *@
+        <div class="ged-nav-group">
+            <button type="button" class="ged-nav-group-toggle @(nav.DocumentsActive ? "has-active" : "") @(nav.DocumentsOpen ? "" : "collapsed")" data-bs-toggle="collapse"
+                    data-bs-target="#navGroupDocuments" aria-expanded="@(nav.DocumentsOpen ? "true" : "false")" aria-controls="navGroupDocuments">
+                <i class="bi bi-folder2-open"></i><span>Documents</span><i class="bi bi-chevron-down ged-nav-chevron"></i>
+            </button>
+            <div class="collapse @(nav.DocumentsOpen ? "show" : "")" id="navGroupDocuments">
+                @foreach (var espace in etat.Spaces)
+                {
+                    bool here = Model.Slug == espace.Slug && Model.Action != "Archives";
+                    <a class="ged-nav-link ged-nav-sublink @(here ? "active" : "")" aria-current="@Current(here)"
+                       asp-controller="Espace" asp-action="Index" asp-route-slug="@espace.Slug">
+                        <i class="bi @(string.IsNullOrWhiteSpace(espace.Icone) ? "bi-folder" : espace.Icone)"></i>
+                        <span class="ged-nav-label">@(string.IsNullOrWhiteSpace(espace.LibellePluriel) ? espace.Nom : espace.LibellePluriel)</span>
+                        @if (etat.NewDocuments(espace.Id) is var nouveaux && nouveaux > 0)
+                        {
+                            <span class="badge bg-danger ms-1" title="@nouveaux nouveau(x) document(s) publié(s)">@nouveaux</span>
+                        }
+                    </a>
+                }
+                @{
+                    bool archivesHere = Model.Action == "Archives" && (Model.Controller == "Documents" || Model.Controller == "Espace");
+                }
+                <a class="ged-nav-link ged-nav-sublink @(archivesHere ? "active" : "")" aria-current="@Current(archivesHere)"
+                   asp-controller="Documents" asp-action="Archives">
+                    <i class="bi bi-archive"></i> <span class="ged-nav-label">Archives</span>
+                </a>
+                <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("GuideUtilisation")" aria-current="@Current(Model.Controller == "GuideUtilisation")"
+                   asp-controller="GuideUtilisation" asp-action="Index"><i class="bi bi-question-circle-fill"></i> <span class="ged-nav-label">Guide d'utilisation</span></a>
+                @if (etat.CanFileRequests)
+                {
+                    bool here = Model.Controller == "Documents" && Model.Action == "MesDemandes";
+                    <a class="ged-nav-link ged-nav-sublink @(here ? "active" : "")" aria-current="@Current(here)"
+                       asp-controller="Documents" asp-action="MesDemandes">
+                        <i class="bi bi-unlock-fill"></i> <span class="ged-nav-label">Mes demandes d'accès</span>
+                        @if (etat.UnreadDecisions > 0)
+                        {
+                            <span class="badge bg-warning text-dark ms-1">@etat.UnreadDecisions</span>
+                        }
+                    </a>
+                }
+                @if (etat.IsAdmin) // the queue the administrator processes (every other role files requests from "Mes demandes d'accès")
+                {
+                    <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("DemandesAcces")" aria-current="@Current(Model.Controller == "DemandesAcces")"
+                       asp-controller="DemandesAcces" asp-action="Index">
+                        <i class="bi bi-unlock-fill"></i> <span class="ged-nav-label">Demandes d'accès</span>
+                        @if (etat.PendingAccessRequests > 0)
+                        {
+                            <span class="badge bg-warning text-dark ms-1">@etat.PendingAccessRequests</span>
+                        }
+                    </a>
+                }
+            </div>
+        </div>
+
+        @* ── Paramétrage: categories, directions and types are for administrators only ── *@
+        @if (etat.IsAdmin)
+        {
+            <div class="ged-nav-group">
+                <button type="button" class="ged-nav-group-toggle @(nav.SettingsActive ? "has-active" : "") @(nav.SettingsActive ? "" : "collapsed")" data-bs-toggle="collapse"
+                        data-bs-target="#navGroupParametrage" aria-expanded="@(nav.SettingsActive ? "true" : "false")" aria-controls="navGroupParametrage">
+                    <i class="bi bi-sliders"></i><span>Paramétrage</span><i class="bi bi-chevron-down ged-nav-chevron"></i>
+                </button>
+                <div class="collapse @(nav.SettingsActive ? "show" : "")" id="navGroupParametrage">
+                    <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("Categorie")" aria-current="@Current(Model.Controller == "Categorie")" asp-controller="Categorie" asp-action="Index"><i class="bi bi-folder-fill"></i> <span class="ged-nav-label">Catégories</span></a>
+                    <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("Direction")" aria-current="@Current(Model.Controller == "Direction")" asp-controller="Direction" asp-action="Index"><i class="bi bi-building"></i> <span class="ged-nav-label">Directions</span></a>
+                    <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("TypeDocument")" aria-current="@Current(Model.Controller == "TypeDocument")" asp-controller="TypeDocument" asp-action="Index"><i class="bi bi-tags-fill"></i> <span class="ged-nav-label">Types de documents</span></a>
+                </div>
+            </div>
+        }
+
+        @* ── Administration: only what the administrator alone reaches (users, dashboard, audit) ── *@
+        @if (etat.IsAdmin)
+        {
+            <div class="ged-nav-group">
+                <button type="button" class="ged-nav-group-toggle @(nav.AdministrationActive ? "has-active" : "") @(nav.AdministrationActive ? "" : "collapsed")" data-bs-toggle="collapse"
+                        data-bs-target="#navGroupAdministration" aria-expanded="@(nav.AdministrationActive ? "true" : "false")" aria-controls="navGroupAdministration">
+                    <i class="bi bi-shield-lock-fill"></i><span>Administration</span><i class="bi bi-chevron-down ged-nav-chevron"></i>
+                </button>
+                <div class="collapse @(nav.AdministrationActive ? "show" : "")" id="navGroupAdministration">
+                    <a class="ged-nav-link ged-nav-sublink @(nav.UsersPage ? "active" : "")" aria-current="@Current(nav.UsersPage)" asp-controller="User" asp-action="Index"><i class="bi bi-people-fill"></i> <span class="ged-nav-label">Utilisateurs</span></a>
+                    <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("Supervision")" aria-current="@Current(Model.Controller == "Supervision")" asp-controller="Supervision" asp-action="Index"><i class="bi bi-bar-chart-fill"></i> <span class="ged-nav-label">Tableau de bord</span></a>
+                    <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("AuditLog")" aria-current="@Current(Model.Controller == "AuditLog")" asp-controller="AuditLog" asp-action="Index"><i class="bi bi-journal-check"></i> <span class="ged-nav-label">Journal d'audit</span></a>
+                    <a class="ged-nav-link ged-nav-sublink @Model.ActiveFor("ComplianceReports")" aria-current="@Current(Model.Controller == "ComplianceReports")" asp-controller="ComplianceReports" asp-action="Index"><i class="bi bi-clipboard-check"></i> <span class="ged-nav-label">Conformité</span></a>
+                </div>
+            </div>
+        }
+    </nav>
+
+    <div class="ged-sidebar-foot">
+        <a class="ged-sidebar-user" asp-controller="User" asp-action="EditProfile">
+            <span class="ged-avatar ged-avatar--34">@etat.Initials</span>
+            <span class="ged-sidebar-user__text">
+                <span class="ged-sidebar-user__name">@etat.FullName</span>
+                <span class="ged-sidebar-user__role">@etat.RoleLabel</span>
+            </span>
+        </a>
+        <div class="ged-copy">© 2026 Banque – Tous droits réservés</div>
+    </div>
+</aside>

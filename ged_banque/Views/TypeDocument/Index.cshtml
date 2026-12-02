@@ -1,0 +1,52 @@
+﻿@model List<ged_banque.Models.TypeDocument>
+@{
+    ViewData["Title"] = "Types de document";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration</p>
+        <h1 class="ged-list-head__title">Types de document</h1>
+        <p class="ged-list-head__sub">@Model.Count type(s)</p>
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouveau type</a>
+    </div>
+</header>
+
+<div class="ged-card ged-admin-table">
+    @if (Model.Any())
+    {
+        <div class="table-responsive"><table class="ged-table ged-row-hover align-middle">
+            <thead><tr><th>Nom</th><th>Code</th><th>Description</th><th class="ged-col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="ged-admin-name">@t.Nom</td>
+                        <td><span class="ged-ref">@t.CodeReference</span></td>
+                        <td class="ged-admin-desc">@t.Description</td>
+                        <td class="ged-col-actions">
+                            <div class="ged-row-actions">
+                                <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            data-confirm="Confirmer la suppression ?">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+    else
+    {
+        <div class="ged-list-empty">
+            <div class="ged-list-empty__art" aria-hidden="true"><i class="bi bi-files"></i></div>
+            <p class="ged-list-empty__title">Aucun type de document pour le moment</p>
+        </div>
+    }
+</div>

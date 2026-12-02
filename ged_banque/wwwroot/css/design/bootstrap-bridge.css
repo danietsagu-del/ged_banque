@@ -1,0 +1,247 @@
+/* Bootstrap bridge: the pages written with Bootstrap classes follow the GED tokens (root variables, then components). */
+
+:root {
+  --bs-font-sans-serif: var(--font);
+  --bs-body-font-family: var(--font);
+  --bs-body-color: var(--ink);
+  --bs-body-color-rgb: 15, 23, 48;
+  --bs-body-bg: var(--bg);
+  --bs-emphasis-color: var(--ink);
+  --bs-heading-color: var(--ink);
+  --bs-secondary-color: var(--ink-2);
+  --bs-secondary-bg: var(--surface-3);
+  --bs-tertiary-color: var(--ink-3);
+  --bs-tertiary-bg: var(--surface-2);
+  --bs-link-color: var(--night);
+  --bs-link-color-rgb: 14, 27, 71;
+  --bs-link-hover-color: var(--night-2);
+  --bs-link-hover-color-rgb: 26, 44, 107;
+  --bs-border-color: var(--line-2);
+  --bs-border-color-translucent: var(--line);
+  --bs-border-radius: 10px;
+  --bs-border-radius-sm: 8px;
+  --bs-border-radius-lg: 14px;
+  --bs-box-shadow-sm: var(--sh-1);
+  --bs-box-shadow: var(--sh-2);
+  --bs-focus-ring-color: rgba(14, 27, 71, .5);
+  --bs-primary-rgb: 14, 27, 71;
+  --bs-secondary-rgb: 94, 99, 119;
+  --bs-success-rgb: 18, 112, 79;
+  --bs-danger-rgb: 179, 38, 30;
+  --bs-warning-rgb: 214, 180, 112;
+  --bs-info-rgb: 35, 67, 158;
+  --bs-light-rgb: 250, 249, 246;
+  --bs-dark-rgb: 15, 23, 48;
+  --bs-primary-bg-subtle: var(--info-bg);       --bs-primary-border-subtle: rgba(35, 67, 158, .2);   --bs-primary-text-emphasis: var(--night);
+  --bs-secondary-bg-subtle: var(--neutral-bg);  --bs-secondary-border-subtle: var(--line-2);         --bs-secondary-text-emphasis: var(--ink-2);
+  --bs-success-bg-subtle: var(--ok-bg);         --bs-success-border-subtle: rgba(18, 112, 79, .2);   --bs-success-text-emphasis: var(--ok);
+  --bs-danger-bg-subtle: var(--danger-bg);      --bs-danger-border-subtle: rgba(179, 38, 30, .2);    --bs-danger-text-emphasis: var(--danger);
+  --bs-warning-bg-subtle: var(--warn-bg);       --bs-warning-border-subtle: rgba(154, 91, 0, .2);    --bs-warning-text-emphasis: var(--warn);
+  --bs-info-bg-subtle: var(--info-bg);          --bs-info-border-subtle: rgba(35, 67, 158, .2);      --bs-info-text-emphasis: var(--info);
+  --bs-light-bg-subtle: var(--surface-2);
+}
+:root[data-theme="dark"] {
+  --bs-body-color-rgb: 236, 238, 244;
+  --bs-link-color: var(--ink);
+  --bs-link-color-rgb: 236, 238, 244;
+  --bs-link-hover-color: var(--gold);
+  --bs-link-hover-color-rgb: 214, 180, 112;
+  --bs-primary-rgb: 236, 238, 244;
+  --bs-secondary-rgb: 160, 166, 186;
+  --bs-success-rgb: 76, 199, 154;
+  --bs-danger-rgb: 255, 122, 112;
+  --bs-warning-rgb: 214, 180, 112;
+  --bs-info-rgb: 142, 168, 255;
+  --bs-light-rgb: 26, 32, 48;
+  --bs-dark-rgb: 236, 238, 244;
+  --bs-primary-text-emphasis: var(--ink);
+  --bs-primary-border-subtle: rgba(142, 168, 255, .25);
+  --bs-success-border-subtle: rgba(76, 199, 154, .25);
+  --bs-danger-border-subtle: rgba(255, 122, 112, .25);
+  --bs-warning-border-subtle: rgba(240, 180, 90, .25);
+  --bs-info-border-subtle: rgba(142, 168, 255, .25);
+}
+
+
+/* ---------- Bootstrap components in the GED colours ---------- */
+.btn {
+  --bs-btn-padding-x: 14px;
+  --bs-btn-padding-y: 8px;
+  --bs-btn-font-weight: 550;
+  --bs-btn-font-size: 13.5px;
+  --bs-btn-border-radius: 10px;
+  --bs-btn-focus-box-shadow: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  letter-spacing: -.005em;
+  transition: transform var(--d1) var(--ease-out), box-shadow var(--d2) var(--ease-out),
+              background-color var(--d2), border-color var(--d2), color var(--d2);
+}
+.btn:not(.btn-link):not(.btn-close):hover { transform: translateY(-1px); box-shadow: var(--sh-2); }
+.btn:not(.btn-link):not(.btn-close):active { transform: translateY(0) scale(.98); transition-duration: calc(60ms * var(--slow)); }
+/* Bootstrap's own blue halo around the close cross is replaced by the outline. */
+.btn-close { --bs-btn-close-focus-shadow: none; }
+.btn:focus-visible, .btn-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.btn-sm { --bs-btn-padding-x: 11px; --bs-btn-padding-y: 5px; --bs-btn-font-size: 12.5px; --bs-btn-border-radius: 9px; }
+.btn-lg { --bs-btn-padding-x: 18px; --bs-btn-padding-y: 11px; --bs-btn-font-size: 15px; --bs-btn-border-radius: 12px; }
+
+.btn-primary {
+  --bs-btn-color: var(--primary-ink); --bs-btn-bg: var(--primary); --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--primary-ink); --bs-btn-hover-bg: var(--night-2); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--primary-ink); --bs-btn-active-bg: var(--night); --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--primary-ink); --bs-btn-disabled-bg: var(--primary); --bs-btn-disabled-border-color: transparent;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .10), transparent);
+  box-shadow: var(--sh-1);
+}
+:root[data-theme="dark"] .btn-primary { --bs-btn-hover-bg: #FFFFFF; --bs-btn-active-bg: var(--ink); }
+.btn-outline-primary, .btn-outline-secondary, .btn-secondary, .btn-light {
+  --bs-btn-color: var(--ink); --bs-btn-bg: var(--surface); --bs-btn-border-color: var(--line-2);
+  --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--surface); --bs-btn-hover-border-color: color-mix(in oklab, var(--ink) 25%, var(--line-2));
+  --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--surface-3); --bs-btn-active-border-color: var(--line-2);
+  --bs-btn-disabled-color: var(--ink-3); --bs-btn-disabled-bg: var(--surface); --bs-btn-disabled-border-color: var(--line);
+  box-shadow: var(--sh-1);
+}
+.btn-outline-primary { --bs-btn-color: var(--night); --bs-btn-hover-color: var(--night); --bs-btn-border-color: color-mix(in oklab, var(--night) 30%, var(--line-2)); }
+:root[data-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--ink); --bs-btn-hover-color: var(--ink); --bs-btn-border-color: var(--line-2); }
+.btn-success {
+  --bs-btn-color: #fff; --bs-btn-bg: var(--ok); --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: color-mix(in oklab, var(--ok) 88%, #000); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--ok); --bs-btn-active-border-color: transparent;
+}
+.btn-danger {
+  --bs-btn-color: #fff; --bs-btn-bg: var(--danger); --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: color-mix(in oklab, var(--danger) 88%, #000); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--danger); --bs-btn-active-border-color: transparent;
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--danger); --bs-btn-bg: var(--surface); --bs-btn-border-color: color-mix(in oklab, var(--danger) 30%, transparent);
+  --bs-btn-hover-color: var(--danger); --bs-btn-hover-bg: var(--danger-bg); --bs-btn-hover-border-color: color-mix(in oklab, var(--danger) 45%, transparent);
+  --bs-btn-active-color: var(--danger); --bs-btn-active-bg: var(--danger-bg); --bs-btn-active-border-color: var(--danger);
+  box-shadow: var(--sh-1);
+}
+.btn-outline-warning {
+  --bs-btn-color: var(--warn); --bs-btn-bg: var(--surface); --bs-btn-border-color: color-mix(in oklab, var(--warn) 30%, transparent);
+  --bs-btn-hover-color: var(--warn); --bs-btn-hover-bg: var(--warn-bg); --bs-btn-hover-border-color: color-mix(in oklab, var(--warn) 45%, transparent);
+  --bs-btn-active-color: var(--warn); --bs-btn-active-bg: var(--warn-bg); --bs-btn-active-border-color: var(--warn);
+}
+.btn-link { --bs-btn-color: var(--night); --bs-btn-hover-color: var(--night-2); text-decoration: none; }
+.btn-link:hover { text-decoration: underline; }
+:root[data-theme="dark"] .btn-link { --bs-btn-color: var(--ink); --bs-btn-hover-color: var(--gold); }
+
+.card {
+  --bs-card-bg: var(--surface);
+  --bs-card-border-color: var(--line);
+  --bs-card-border-radius: var(--r3);
+  --bs-card-inner-border-radius: calc(var(--r3) - 1px);
+  --bs-card-cap-bg: var(--surface-2);
+  --bs-card-spacer-x: 22px;
+  --bs-card-spacer-y: 20px;
+  --bs-card-color: var(--ink);
+  box-shadow: var(--sh-1);
+}
+.card-header { font-weight: 600; }
+
+.table {
+  --bs-table-color: var(--ink);
+  --bs-table-bg: var(--surface);
+  --bs-table-border-color: var(--line);
+  --bs-table-striped-color: var(--ink);
+  --bs-table-striped-bg: var(--surface-2);
+  --bs-table-hover-color: var(--ink);
+  --bs-table-hover-bg: var(--surface-2);
+  --bs-table-active-bg: var(--surface-3);
+  font-size: 13px;
+}
+.table > :not(caption) > * > * { padding: 12px 16px; }
+.table-sm > :not(caption) > * > * { padding: 8px 12px; }
+.table > thead th {
+  font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink-2); background: var(--surface-2); white-space: nowrap;
+}
+.table > tbody > tr > * { vertical-align: middle; }
+.table > tbody > tr { transition: background-color var(--d1); }
+.table-danger { --bs-table-color: var(--ink); --bs-table-bg: var(--danger-bg); --bs-table-border-color: var(--line); --bs-table-striped-bg: var(--danger-bg); --bs-table-hover-bg: var(--danger-bg); }
+.table-warning { --bs-table-color: var(--ink); --bs-table-bg: var(--warn-bg); --bs-table-border-color: var(--line); --bs-table-striped-bg: var(--warn-bg); --bs-table-hover-bg: var(--warn-bg); }
+
+.badge { border-radius: 999px; font-size: 11.5px; font-weight: 600; padding: .36em .75em; letter-spacing: 0; }
+.badge.bg-success   { background-color: var(--ok-bg) !important; color: var(--ok) !important; }
+.badge.bg-danger    { background-color: var(--danger-bg) !important; color: var(--danger) !important; }
+.badge.bg-warning   { background-color: var(--warn-bg) !important; color: var(--warn) !important; }
+.badge.bg-info      { background-color: var(--info-bg) !important; color: var(--info) !important; }
+.badge.bg-secondary { background-color: var(--neutral-bg) !important; color: var(--neutral) !important; }
+.badge.bg-light     { background-color: var(--surface-3) !important; color: var(--ink-2) !important; }
+.badge.bg-primary   { background-color: var(--info-bg) !important; color: var(--info) !important; }
+/* A removable tag inside a pale badge: the white close cross of Bootstrap would be invisible, so it takes the dark one. */
+.badge.bg-primary .btn-close-white { filter: none; }
+:root[data-theme="dark"] .badge.bg-primary .btn-close-white { filter: invert(1) grayscale(100%) brightness(200%); }
+
+.alert {
+  --bs-alert-border-radius: 12px;
+  --bs-alert-padding-x: 16px;
+  --bs-alert-padding-y: 12px;
+  font-size: 13.5px;
+}
+
+.form-label { font-size: 12.5px; font-weight: 550; color: var(--ink-2); margin-bottom: 6px; }
+.form-text { color: var(--ink-2); font-size: 12px; }
+.form-control, .form-select {
+  min-height: 40px; border-radius: 11px; border-color: var(--line-2);
+  background-color: var(--surface); color: var(--ink); font-size: 13.5px;
+  transition: border-color var(--d2) var(--ease-out), box-shadow var(--d2) var(--ease-out);
+}
+.form-control-sm, .form-select-sm { min-height: 32px; border-radius: 9px; font-size: 12.5px; }
+.form-control::placeholder { color: var(--ink-3); }
+.form-control:focus, .form-select:focus {
+  border-color: var(--focus-ring);
+  outline: 2px solid transparent; /* drawn in forced-colors mode, where box-shadows are not */
+  box-shadow: 0 0 0 4px var(--gold-soft);
+  background-color: var(--surface); color: var(--ink);
+}
+.form-control:disabled, .form-select:disabled, .form-control[readonly] { background-color: var(--surface-2); color: var(--ink-2); }
+.form-check-input { border-color: var(--line-2); background-color: var(--surface); }
+.form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+.form-check-input:focus { border-color: var(--focus-ring); outline: 2px solid transparent; box-shadow: 0 0 0 4px var(--gold-soft); }
+.validation-summary-errors ul { margin: 0; padding-left: 18px; }
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--surface);
+  --bs-dropdown-color: var(--ink);
+  --bs-dropdown-border-color: var(--line);
+  --bs-dropdown-border-radius: 14px;
+  --bs-dropdown-padding-x: 6px;
+  --bs-dropdown-padding-y: 6px;
+  --bs-dropdown-link-color: var(--ink);
+  --bs-dropdown-link-hover-color: var(--ink);
+  --bs-dropdown-link-hover-bg: var(--surface-3);
+  --bs-dropdown-link-active-color: var(--ink);
+  --bs-dropdown-link-active-bg: var(--surface-3);
+  --bs-dropdown-divider-bg: var(--line);
+  --bs-dropdown-font-size: 13px;
+  box-shadow: var(--sh-2);
+}
+.dropdown-item { border-radius: 9px; padding: 8px 10px; }
+
+.modal {
+  --bs-modal-bg: var(--surface);
+  --bs-modal-color: var(--ink);
+  --bs-modal-border-color: var(--line);
+  --bs-modal-border-radius: var(--r4);
+  --bs-modal-inner-border-radius: calc(var(--r4) - 1px);
+  --bs-modal-header-border-color: var(--line);
+  --bs-modal-footer-border-color: var(--line);
+  --bs-modal-padding: 22px;
+  --bs-modal-box-shadow: var(--sh-3);
+}
+.modal-content { box-shadow: var(--sh-3); }
+.modal-title { font-weight: 600; letter-spacing: -.015em; }
+.modal-backdrop { --bs-backdrop-bg: #0A0F1F; --bs-backdrop-opacity: .45; }
+
+.list-group {
+  --bs-list-group-bg: var(--surface);
+  --bs-list-group-color: var(--ink);
+  --bs-list-group-border-color: var(--line);
+  --bs-list-group-border-radius: 12px;
+  --bs-list-group-action-hover-bg: var(--surface-2);
+}
+
+:root[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+

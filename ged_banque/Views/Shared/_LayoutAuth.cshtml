@@ -1,0 +1,27 @@
+@* The pages outside the application (sign-in, second factor, password, enrolment): the brand panel on one side, the page's card
+   on the other. Each page renders only the inside of its card; nothing here is styled inline (css/design/auth.css). *@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GED Banque</title>
+    @* Blocking on purpose, before the styles: the theme chosen in this browser is set before the first paint (no flash). *@
+    <script src="~/js/shell/theme-boot.js" asp-append-version="true"></script>
+    <partial name="_DesignStyles" />
+</head>
+<body class="ged-auth-body">
+    <main class="ged-auth">
+        <partial name="~/Views/Shared/Auth/_AuthBrand.cshtml" />
+        <section class="ged-auth__main">
+            <div class="ged-auth-card @(ViewData["AuthCardClass"] as string)">
+                @RenderBody()
+            </div>
+        </section>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

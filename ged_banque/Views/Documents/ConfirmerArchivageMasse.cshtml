@@ -1,0 +1,68 @@
+@model ged_banque.ViewModels.ConfirmationArchivageMasseViewModel
+@{
+    ViewData["Title"] = Model.TitrePage;
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Documents</p>
+        <h1 class="ged-list-head__title">@Model.TitrePage</h1>
+    </div>
+</header>
+
+@* The notice fades away by itself after 8 seconds (data-auto-dismiss, handled by site.js); the page below says the same in its table. *@
+<div class="ged-alert ged-alert-warning" role="status" data-auto-dismiss="8">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <div>
+        <strong>Confirme ta sélection.</strong> Les @Model.DocumentsSelectionnes.Count document(s) ci-dessous
+        vont passer au statut « Archivé » et leurs fichiers seront déplacés vers l'espace d'archives.
+        Cette liste ne changera plus — vérifie-la avant de valider.
+        Une archive ZIP unique regroupant ces documents sera générée automatiquement dans
+        l'espace d'archives, et son contenu sera consultable depuis la fiche de chaque document.
+    </div>
+</div>
+
+<div class="ged-card ged-op-tablecard"><div class="table-responsive"><table class="ged-table">
+    <thead>
+        <tr>
+            <th>Référence</th>
+            <th>Titre</th>
+            <th>Direction</th>
+            <th>Catégorie</th>
+            <th>Publié le</th>
+            <th>Dernière version</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model.DocumentsSelectionnes)
+        {
+            <tr>
+                <td>@d.Reference</td>
+                <td>@d.Titre</td>
+                <td>@d.Direction</td>
+                <td>@d.Categorie</td>
+                <td>@d.DatePublication.ToString("dd/MM/yyyy")</td>
+                <td>@(d.DateDerniereVersion?.ToString("dd/MM/yyyy") ?? "-")</td>
+            </tr>
+        }
+    </tbody>
+</table></div></div>
+
+<div class="ged-page-actions">
+<form asp-action="ExecuterArchivageMasse" method="post" class="d-inline">
+@* The filter travels with the selection: it names the ZIP of the operation (the filter, then the archiving date). *@
+    <input type="hidden" name="MotCle" value="@Model.Filtres.MotCle" />
+    <input type="hidden" name="DirectionId" value="@Model.Filtres.DirectionId" />
+    <input type="hidden" name="CategorieId" value="@Model.Filtres.CategorieId" />
+    <input type="hidden" name="DatePublicationAvant" value="@Model.Filtres.DatePublicationAvant?.ToString("yyyy-MM-dd")" />
+    <input type="hidden" name="AncienneteJoursMinimum" value="@Model.Filtres.AncienneteJoursMinimum" />
+    @foreach (var d in Model.DocumentsSelectionnes)
+    {
+        <input type="hidden" name="documentsSelectionnes" value="@d.Id" />
+    }
+    <button type="submit" class="btn btn-danger"
+            data-confirm="Confirmer l'archivage définitif de ces @Model.DocumentsSelectionnes.Count document(s) ?">
+        Confirmer l'archivage définitif
+    </button>
+</form>
+</div>

@@ -1,0 +1,128 @@
+/* Pages outside the application (_LayoutAuth): the brand panel, then the page's card. */
+
+.ged-auth-body { background: var(--bg); }
+.ged-auth { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+
+/* ---------- Brand panel (night, in both themes) ---------- */
+.ged-auth__art {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; padding: 44px 56px 72px;
+  color: #EEF1F8;
+  background:
+    radial-gradient(120% 80% at 0% 0%, #1D2F70 0%, transparent 60%),
+    linear-gradient(160deg, #0E1B47 0%, #0A1435 55%, #070C20 100%);
+}
+.ged-auth__art::after {
+  /* a fine grid, barely visible */
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35;
+  background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+}
+.ged-auth__glow {
+  position: absolute; z-index: -1; width: 520px; height: 520px; right: -140px; bottom: -160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(214, 180, 112, .28), transparent 65%);
+  filter: blur(10px);
+}
+.ged-auth__brand { display: flex; align-items: center; gap: 12px; }
+.ged-auth__brand-name { display: block; color: #fff; font-weight: 650; font-size: 15px; letter-spacing: .02em; }
+.ged-auth__brand-sub { display: block; color: rgba(232, 235, 245, .6); font-size: 11.5px; }
+.ged-auth__headline {
+  margin: auto 0 0; max-width: 520px;
+  font-family: var(--serif); font-weight: 400; font-size: 52px; line-height: 1.05; letter-spacing: -.02em; color: #F4F6FB;
+}
+.ged-auth__headline em { color: #E3C88C; }
+.ged-auth__lead { margin: 18px 0 0; max-width: 440px; color: rgba(238, 241, 248, .72); font-size: 15px; }
+.ged-auth__trust {
+  display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 34px 0 0; padding: 0; list-style: none;
+  color: rgba(238, 241, 248, .78); font-size: 13px;
+}
+.ged-auth__trust li { display: flex; align-items: center; gap: 8px; }
+.ged-auth__trust i { color: #D6B470; font-size: 15px; }
+
+/* ---------- The card ---------- */
+.ged-auth__main { display: grid; place-items: center; padding: 40px 24px; }
+.ged-auth-card { width: 100%; max-width: 400px; }
+.ged-auth-card--wide { max-width: 520px; }
+.ged-auth-card__eyebrow {
+  margin: 0; color: var(--gold-text); font-size: 11.5px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase;
+}
+.ged-auth-card__title { margin: 8px 0 0; color: var(--ink); font-size: 26px; font-weight: 600; letter-spacing: -.025em; }
+.ged-auth-card__sub { margin: 8px 0 26px; color: var(--ink-2); }
+.ged-auth-card > .ged-alert:first-of-type { margin-top: 18px; }
+.ged-auth-form { margin-top: 6px; }
+
+/* A validation summary with nothing to say takes no room. */
+.ged-auth .validation-summary-valid { display: none; }
+.ged-field-error { display: block; margin-top: 6px; color: var(--danger, #B42318); font-size: 12px; }
+.ged-field-error:empty { display: none; }
+
+/* Floating labels (Bootstrap) on the design's fields. */
+.ged-auth .form-floating > .form-control { height: 56px; min-height: 56px; }
+.ged-auth .form-floating > label { color: var(--ink-2); }
+/* Bootstrap paints the raised label on the page colour; the field is the surface colour: no chip. */
+.ged-auth .form-floating > .form-control:focus ~ label::after,
+.ged-auth .form-floating > .form-control:not(:placeholder-shown) ~ label::after { background-color: transparent; }
+
+/* Password with its show / hide button. */
+.ged-password { position: relative; }
+.ged-password > .form-control { padding-right: 48px; }
+.ged-password__toggle {
+  position: absolute; top: 8px; right: 8px; z-index: 3;
+  width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; cursor: pointer;
+  display: grid; place-items: center; color: var(--ink-3); font-size: 17px;
+  transition: background-color var(--d2), color var(--d2);
+}
+.ged-password__toggle:hover { background: var(--surface-3); color: var(--ink); }
+.ged-caps { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--warning, #B54708); font-size: 12.5px; font-weight: 550; }
+.ged-caps[hidden] { display: none; }
+
+.ged-auth-help { margin: 14px 0 6px; font-size: 13px; color: var(--ink-2); }
+.ged-auth-help > summary { width: max-content; margin-left: auto; color: var(--ink); font-weight: 550; cursor: pointer; list-style: none; }
+.ged-auth-help > summary::-webkit-details-marker { display: none; }
+.ged-auth-help > summary:hover { text-decoration: underline; text-underline-offset: .18em; }
+.ged-auth-help > p { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+
+.ged-auth-submit {
+  width: 100%; height: 48px; margin-top: 14px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14.5px; font-weight: 600;
+}
+.ged-auth-submit[aria-busy="true"] { cursor: progress; }
+.ged-auth-foot { display: flex; align-items: center; gap: 7px; margin: 22px 0 0; color: var(--ink-2); font-size: 12.5px; }
+
+/* Codes: digits that read easily. */
+.ged-code-input { font-family: var(--mono); font-size: 20px; letter-spacing: .3em; text-align: center; }
+.ged-recovery-codes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; padding: 0; list-style: none;
+}
+.ged-recovery-codes code {
+  display: block; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface-2);
+  color: var(--ink); font-family: var(--mono); font-size: 13.5px; text-align: center;
+}
+
+/* Enrolment steps. */
+.ged-enroll-steps { margin: 18px 0 0; padding-left: 20px; }
+.ged-enroll-steps > li + li { margin-top: 18px; }
+.ged-qr { display: block; width: 200px; height: 200px; margin: 6px 0; border-radius: 12px; background: #fff; padding: 8px; box-shadow: var(--sh-1); }
+.ged-enroll-key code { font-family: var(--mono); color: var(--ink); word-break: break-all; }
+
+/* ---------- Entrance: one gentle rise, in order ---------- */
+.ged-rise { animation: ged-rise var(--d4) var(--ease-out) both; }
+.ged-rise-1 { animation-delay: calc(40ms * var(--slow)); }
+.ged-rise-2 { animation-delay: calc(90ms * var(--slow)); }
+.ged-rise-3 { animation-delay: calc(140ms * var(--slow)); }
+.ged-rise-4 { animation-delay: calc(190ms * var(--slow)); }
+.ged-rise-5 { animation-delay: calc(240ms * var(--slow)); }
+.ged-rise-6 { animation-delay: calc(290ms * var(--slow)); }
+.ged-rise-7 { animation-delay: calc(340ms * var(--slow)); }
+.ged-rise-8 { animation-delay: calc(390ms * var(--slow)); }
+@keyframes ged-rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Small screens: the brand becomes a band above the card ---------- */
+@media (max-width: 960px) {
+  .ged-auth { grid-template-columns: 1fr; }
+  .ged-auth__art { padding: 24px 20px 28px; }
+  .ged-auth__headline { margin-top: 28px; font-size: 32px; }
+  .ged-auth__lead, .ged-auth__trust { display: none; }
+  .ged-auth__main { padding: 28px 16px 48px; place-items: start center; }
+}

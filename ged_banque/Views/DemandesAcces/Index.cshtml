@@ -1,0 +1,174 @@
+@model List<ged_banque.ViewModels.DemandeAccesListItemViewModel>
+@using ged_banque.Models.Enums
+@{
+    ViewData["Title"] = "Demandes d'accès";
+    var filtreStatut = ViewData["FiltreStatut"] as StatutDemandeAcces?;
+}
+
+@functions {
+    static string LibelleStatut(StatutDemandeAcces s) => s switch
+    {
+        StatutDemandeAcces.EnAttente => "En attente",
+        StatutDemandeAcces.Acceptee => "Acceptée",
+        StatutDemandeAcces.Refusee => "Refusée",
+        StatutDemandeAcces.Revoquee => "Révoquée",
+        _ => s.ToString()
+    };
+
+    static string ClasseBadge(StatutDemandeAcces s) => s switch
+    {
+        StatutDemandeAcces.EnAttente => "ged-badge-warning",
+        StatutDemandeAcces.Acceptee => "ged-badge-success",
+        StatutDemandeAcces.Refusee => "ged-badge-danger",
+        StatutDemandeAcces.Revoquee => "ged-badge-muted",
+        _ => "ged-badge-muted"
+    };
+}
+
+@{
+    int enAttente = (int)ViewData["NombreEnAttente"]!;
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration</p>
+        <h1 class="ged-list-head__title">Demandes d'accès</h1>
+        @if (enAttente > 0)
+        {
+            <p class="ged-list-head__sub"><span class="ged-badge ged-badge-warning">@enAttente en attente</span></p>
+        }
+    </div>
+</header>
+
+<form asp-action="Index" method="get" class="ged-list-filters" role="search" aria-label="Filtrer les demandes d'accès"
+      data-auto-filter data-results-target="#zoneResultats">
+    <label class="ged-chip-select" for="filtre-statut">
+        <i class="bi bi-funnel" aria-hidden="true"></i><span class="visually-hidden">Statut</span>
+        <select id="filtre-statut" name="statut">
+            <option value="">Tous les statuts</option>
+            <option value="@StatutDemandeAcces.EnAttente" selected="@(filtreStatut == StatutDemandeAcces.EnAttente)">En attente</option>
+            <option value="@StatutDemandeAcces.Acceptee" selected="@(filtreStatut == StatutDemandeAcces.Acceptee)">Acceptée</option>
+            <option value="@StatutDemandeAcces.Refusee" selected="@(filtreStatut == StatutDemandeAcces.Refusee)">Refusée</option>
+            <option value="@StatutDemandeAcces.Revoquee" selected="@(filtreStatut == StatutDemandeAcces.Revoquee)">Révoquée</option>
+        </select>
+    </label>
+    <a asp-action="Index" class="ged-list-filters__reset">Réinitialiser le filtre</a>
+</form>
+
+<div id="zoneResultats">
+<div class="ged-card ged-requests"><div class="table-responsive"><table class="ged-table ged-row-hover align-middle">
+    <thead>
+        <tr>
+            <th class="ged-requests__num">Demande</th>
+            <th>Document</th>
+            <th>Demandeur</th>
+            <th>Motif</th>
+            <th>Statut</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td class="ged-requests__num"><div class="ged-requests__number">@d.Numero</div><div class="small text-muted">@d.DateDemande.ToString("dd/MM/yyyy HH:mm")</div></td>
+                <td>
+                    <a asp-controller="Documents" asp-action="Details" asp-route-id="@d.DocumentId" class="fw-semibold text-decoration-none">@d.DocumentReference</a>
+                    <div class="small text-muted">@d.DocumentTitre</div>
+                    @if (d.DateExtraction.HasValue)
+                    {
+                        @* One short line; the ZIP the copy came from is in the tooltip. *@
+                        <div class="small text-success ged-requests__extract" title="@(string.IsNullOrEmpty(d.NomArchiveZip) ? null : "Archive : " + d.NomArchiveZip)">
+                            Extrait le @d.DateExtraction.Value.ToString("dd/MM/yyyy HH:mm")@(string.IsNullOrEmpty(d.NomFichierDansZip) ? "" : " · " + d.NomFichierDansZip)
+                        </div>
+                    }
+                </td>
+                <td><div class="fw-semibold">@d.Demandeur</div><div class="small text-muted">@d.DemandeurDirection</div></td>
+                <td class="ged-requests__motif">@d.Motif</td>
+                <td>
+                    <span class="ged-badge @ClasseBadge(d.Statut)">@LibelleStatut(d.Statut)</span>
+                    @if (d.DateTraitement.HasValue)
+                    {
+                        <div class="small text-muted mt-1">le @d.DateTraitement.Value.ToString("dd/MM/yyyy") par @d.TraitePar</div>
+                    }
+                    @if (d.DateExpirationAcces.HasValue)
+                    {
+                        bool expire = d.DateExpirationAcces.Value <= Time.GetLocalNow().DateTime;
+                        <div class="small @(expire ? "text-muted" : "text-warning-emphasis")">
+                            @(expire ? "Expiré le " : "Expire le ")@d.DateExpirationAcces.Value.ToString("dd/MM/yyyy HH:mm")@(expire && d.DateSuppressionCopie.HasValue ? " · copie supprimée" : "")
+                        </div>
+                    }
+                </td>
+                <td>
+                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                        @if (d.Statut == StatutDemandeAcces.Acceptee && d.DateExtraction == null && d.DateSuppressionCopie == null)
+                        {
+                            <form asp-action="RetryExtraction" asp-route-id="@d.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-arrow-repeat"></i> Réessayer l'extraction</button>
+                            </form>
+                        }
+                        @if (d.Statut == StatutDemandeAcces.EnAttente)
+                        {
+                            <form asp-action="Accepter" asp-route-id="@d.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-success" disabled="@(d.RaisonNonAcceptable != null)"
+                                        title="@d.RaisonNonAcceptable"><i class="bi bi-check-lg"></i> Accepter</button>
+                            </form>
+                            @* The reason is asked in a pop-up (one for the whole page, below the table): this button only opens it. *@
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-refuse-url="@Url.Action("Refuser", new { id = d.Id })"
+                                    data-refuse-label="n° @d.Numero · @d.DocumentReference">
+                                <i class="bi bi-x-lg"></i> Refuser
+                            </button>
+                        }
+                        else if (d.Statut == StatutDemandeAcces.Acceptee)
+                        {
+                            <form asp-action="Revoquer" asp-route-id="@d.Id" method="post"
+                                  data-confirm="Révoquer cet accès ? Le document ne sera plus consultable par le demandeur.">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-slash-circle"></i> Révoquer l'accès</button>
+                            </form>
+                        }
+                    </div>
+                    @if (d.Statut == StatutDemandeAcces.EnAttente && d.RaisonNonAcceptable != null)
+                    {
+                        <div class="small text-danger text-wrap mt-1 ged-requests__reason">@d.RaisonNonAcceptable Refusez la demande.</div>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr data-auto-dismiss="6"><td colspan="6" class="ged-table-empty">Aucune demande d'accès enregistrée.</td></tr>
+        }
+    </tbody>
+</table></div></div>
+</div>
+
+@* The refusal pop-up: outside the results zone (which the filter redraws). The cross and "Annuler" close it without refusing. *@
+<div class="modal fade" id="refus-demande" tabindex="-1" aria-labelledby="refus-demande-titre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="refus-demande-form" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h5 class="modal-title" id="refus-demande-titre">Refuser la demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2">Demande <strong id="refus-demande-libelle"></strong></p>
+                <label for="refus-demande-motif" class="form-label">Motif du refus <span class="text-muted">(facultatif, transmis au demandeur)</span></label>
+                <textarea id="refus-demande-motif" name="motifDecision" class="form-control" rows="4" maxlength="500"
+                          placeholder="Expliquez pourquoi la demande est refusée"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg"></i> Refuser la demande</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/demandes-refus.js" asp-append-version="true"></script>
+}

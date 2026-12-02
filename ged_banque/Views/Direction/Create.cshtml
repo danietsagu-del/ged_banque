@@ -1,0 +1,40 @@
+@model ged_banque.ViewModels.DirectionViewModel
+@{
+    ViewData["Title"] = "Nouvelle direction";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration · Directions</p>
+        <h1 class="ged-list-head__title">Nouvelle direction</h1>
+    </div>
+</header>
+
+<form asp-action="Create" method="post" class="ged-card ged-card-pad ged-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <section class="ged-form__section" aria-labelledby="direction-champs">
+        <h2 class="ged-form__title" id="direction-champs">Direction</h2>
+        <div class="ged-form__grid">
+            <div>
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+        </div>
+    </section>
+    <div class="ged-form__actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">Créer</button>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

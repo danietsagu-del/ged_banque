@@ -1,0 +1,352 @@
+﻿@model ged_banque.ViewModels.RechercheDocumentViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = Model.TitrePage;
+    // Une colonne de cases à cocher s'ajoute lorsque l'archivage par sélection est permis.
+    bool selectionArchivage = (User.IsInRole(RoleNames.Editeur) || User.IsInRole(RoleNames.AdministrateurIT))
+                              && Model.EspaceSpecialise && !Model.Archives;
+
+    // Rôles calculés une fois : les conditions d'affichage restent STRICTEMENT
+    // identiques à celles des anciens boutons, le regroupement dans un menu ne
+    // change aucune autorisation.
+    bool estAdministrateur = User.IsInRole(RoleNames.AdministrateurIT);
+    bool estEditeur = User.IsInRole(RoleNames.Editeur);
+    // Human resources import and publish only in the spaces of the types they manage (checked again by the server).
+    bool humanResourcesHere = User.IsInRole(RoleNames.HumanResources) && Model.ManagedByHumanResources;
+    bool peutPublierIci = estEditeur || estAdministrateur || humanResourcesHere;
+    // The archives page lists what is archived: nothing is published, imported or archived from it.
+    bool peutPublier = peutPublierIci && !Model.Archives;
+
+    bool peutImporter = (estAdministrateur || estEditeur || humanResourcesHere) && Model.EspaceSpecialise && !Model.Archives;
+    bool peutArchiverEnMasse = (estEditeur || estAdministrateur) && Model.EspaceSpecialise && !Model.Archives;
+    bool peutImprimer = (estAdministrateur || estEditeur) && Model.EspaceSpecialise;
+    bool peutExporter = estEditeur || estAdministrateur;
+    bool peutVoirHistoriqueMails = peutPublierIci; // whoever may publish here may read the history of the announcements
+    bool aDesActionsSecondaires = peutArchiverEnMasse || peutImprimer || peutExporter || peutVoirHistoriqueMails;
+
+    var summary = Model.Summary;
+    int visibles = Model.Archives ? summary.Archived : summary.Online; // the count of the page shown
+    bool datesChoisies = Model.EspaceSpecialise
+        ? Model.DateDebut.HasValue || Model.DateFin.HasValue
+        : Model.DateArchivage.HasValue || Model.DateReference.HasValue;
+}
+
+@* Enter in a field presses the first submit button of the form in the page order. The export of the ⋮ menu belongs to the form
+   too (form="...") and comes before it, so this hidden search button comes first of all. *@
+<button type="submit" form="formRechercheDocuments" hidden tabindex="-1">Chercher</button>
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">@(Model.EspaceSpecialise ? "Documents" : "Tous les espaces")</p>
+        <h1 class="ged-list-head__title">@Model.TitrePage</h1>
+        <p class="ged-list-head__sub">
+            @visibles document(s)
+            @if (summary.UnreadForYou > 0)
+            {
+                <span aria-hidden="true">·</span> <strong class="ged-list-head__unread">@summary.UnreadForYou non lu(s) pour vous</strong>
+            }
+        </p>
+    </div>
+    <div class="ged-page-actions">
+        @if (aDesActionsSecondaires)
+        {
+            <div class="dropdown ged-menu-actions">
+                <button class="ged-menu-actions__declencheur" type="button"
+                        id="menuActionsDocuments" data-bs-toggle="dropdown" aria-expanded="false"
+                        title="Autres actions" aria-label="Autres actions">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuActionsDocuments">
+                    @if (peutArchiverEnMasse)
+                    {
+                        @* Bascule le mode sélection sur la liste courante : on reste sur la
+                           page et on archive ce que la recherche a filtré, au lieu d'ouvrir
+                           un écran séparé avec ses propres critères. *@
+                        <li>
+                            <button type="button" class="dropdown-item" id="basculeSelectionArchivage">
+                                <i class="bi bi-archive"></i>Archivage
+                            </button>
+                        </li>
+                    }
+                    @if (peutImprimer)
+                    {
+                        <li>
+                            <button type="button" class="dropdown-item" data-print>
+                                <i class="bi bi-printer"></i>Imprimer la liste
+                            </button>
+                        </li>
+                    }
+                    @if (peutVoirHistoriqueMails)
+                    {
+                        <li>
+                            <a class="dropdown-item" asp-action="HistoriqueMails">
+                                <i class="bi bi-envelope-paper"></i>Historique des notifications
+                            </a>
+                        </li>
+                    }
+                    @if (peutExporter)
+                    {
+                        @* L'export soumet le formulaire de recherche vers l'action
+                           ExporterExcel : il emporte donc EXACTEMENT les filtres affichés
+                           au moment du clic, y compris ceux saisis après le chargement de
+                           la page (la liste se rafraîchit sans rechargement). Même principe
+                           que l'impression, qui imprime ce qui est à l'écran. *@
+                        <li>
+                            <button type="submit" class="dropdown-item" id="lienExportExcel"
+                                    form="formRechercheDocuments" formmethod="get"
+                                    formaction="@Url.Action("ExporterExcel")">
+                                <i class="bi bi-file-earmark-spreadsheet"></i>Exporter vers Excel
+                            </button>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        @if (peutImporter)
+        {
+            <a asp-action="Importer" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i> @Model.LibelleBoutonImportation</a>
+        }
+        @if (peutPublier)
+        {
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> @Model.LibelleBoutonCreation.TrimStart('+').Trim()</a>
+        }
+    </div>
+</header>
+
+<section class="ged-list-stats" aria-label="Chiffres de la liste">
+    <div class="ged-list-stat"><p class="ged-eyebrow">En ligne</p><p class="ged-list-stat__value">@summary.Online</p></div>
+    <div class="ged-list-stat"><p class="ged-eyebrow">Archivés</p><p class="ged-list-stat__value">@summary.Archived</p></div>
+    <div class="ged-list-stat ged-list-stat--gold"><p class="ged-eyebrow">Non lus pour vous</p><p class="ged-list-stat__value">@summary.UnreadForYou</p></div>
+    <div class="ged-list-stat"><p class="ged-eyebrow">Publiés ce mois</p><p class="ged-list-stat__value">@summary.PublishedThisMonth</p></div>
+</section>
+
+@* The list shows the documents online; the archived ones are in their own page. *@
+<nav class="ged-list-modes" aria-label="Documents en ligne ou archivés">
+    <a class="ged-chip" asp-action="Index" aria-current="@(Model.Archives ? null : "page")"><i class="bi bi-cloud-check" aria-hidden="true"></i> En ligne</a>
+    <a class="ged-chip" asp-action="Archives" aria-current="@(Model.Archives ? "page" : null)"><i class="bi bi-archive" aria-hidden="true"></i> Archives</a>
+</nav>
+
+@* id : permet au bouton d'export, situé dans le menu ⋮ hors du formulaire, de
+   soumettre ces mêmes champs de filtre (attribut HTML « form »). *@
+<form id="formRechercheDocuments" asp-action="@(Model.Archives ? "Archives" : "Index")" method="get" class="ged-list-filters" role="search" aria-label="Filtrer les documents"
+      data-auto-filter data-results-target="#zoneResultats">
+    <div class="ged-list-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label asp-for="MotCle" class="visually-hidden"></label>
+        <input asp-for="MotCle" class="form-control" placeholder="Référence ou titre…" aria-keyshortcuts="/" data-list-search />
+        <kbd class="ged-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <label class="ged-chip-select">
+        <i class="bi bi-building" aria-hidden="true"></i><span class="visually-hidden">Direction</span>
+        <select asp-for="DirectionId" asp-items="@(new SelectList(Model.DirectionsDisponibles, "Id", "Nom"))">
+            <option value="">Toutes les directions</option>
+        </select>
+    </label>
+    <label class="ged-chip-select">
+        <i class="bi bi-tag" aria-hidden="true"></i><span class="visually-hidden">Catégorie</span>
+        <select asp-for="CategorieId" asp-items="@(new SelectList(Model.CategoriesDisponibles, "Id", "Nom"))">
+            <option value="">Toutes les catégories</option>
+        </select>
+    </label>
+    <input type="hidden" asp-for="Archives" />
+    <details class="ged-list-more" @(datesChoisies ? "open" : "")>
+        <summary class="ged-chip"><i class="bi bi-calendar3" aria-hidden="true"></i> Dates</summary>
+        <div class="ged-list-more__panel">
+            @if (Model.EspaceSpecialise)
+            {
+                <div><label asp-for="DateDebut" class="form-label"></label><input asp-for="DateDebut" class="form-control" title="Date de publication. Seule, cette date donne les documents de ce jour-là." /></div>
+                <div><label asp-for="DateFin" class="form-label"></label><input asp-for="DateFin" class="form-control" title="Date de publication : dernier jour de la plage, inclus." /></div>
+            }
+            else
+            {
+                <div><label asp-for="DateArchivage" class="form-label"></label><input asp-for="DateArchivage" class="form-control" /></div>
+                <div><label asp-for="DateReference" class="form-label"></label><input asp-for="DateReference" class="form-control" /></div>
+            }
+        </div>
+    </details>
+    <button type="submit" class="btn btn-sm btn-outline-secondary ged-list-filters__go">Chercher</button>
+    <a asp-action="@(Model.Archives ? "Archives" : "Index")" class="ged-list-filters__reset">Réinitialiser les filtres</a>
+    <div class="ged-segmented" role="group" aria-label="Affichage" data-list-view-switch hidden>
+        <button type="button" data-view="table" aria-pressed="true"><i class="bi bi-list-ul" aria-hidden="true"></i> Tableau</button>
+        <button type="button" data-view="cards" aria-pressed="false"><i class="bi bi-grid" aria-hidden="true"></i> Cartes</button>
+    </div>
+</form>
+
+<div class="d-none d-print-block mb-3">
+    <p class="h3">@Model.TitrePage</p>
+    <div class="text-muted">Imprimé le @Time.GetLocalNow().DateTime.ToString("dd/MM/yyyy HH:mm")</div>
+</div>
+
+@if (selectionArchivage)
+{
+    @* Le formulaire enveloppe la zone de résultats sans en faire partie : le
+       rafraîchissement automatique de la liste ne remplace que son contenu, le mode
+       sélection et la barre d'action restent donc en place pendant la recherche.
+       L'envoi va vers l'action de confirmation EXISTANTE : le parcours d'archivage
+       (récapitulatif, puis exécution) et ses contrôles ne changent pas. *@
+    @Html.Raw($"<form id=\"formSelectionArchivage\" method=\"post\" action=\"{Url.Action("ConfirmerArchivageMasse")}\">")
+    @Html.AntiForgeryToken()
+
+    <div class="ged-barre-selection" id="barreSelectionArchivage" hidden>
+        <div>
+            <i class="bi bi-archive"></i>
+            <strong id="compteurSelection">0</strong> document(s) sélectionné(s) parmi les résultats affichés.
+            <span class="text-muted">Seuls les documents en ligne peuvent être archivés.</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary" id="boutonArchiverSelection" disabled>
+                Archiver la sélection
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="annulerSelectionArchivage">
+                Annuler
+            </button>
+        </div>
+    </div>
+}
+
+<div id="zoneResultats" class="ged-list-results" data-list-view="table">
+    @if (Model.Resultats.Any())
+    {
+        @* One table for both views: the cards are a presentation of these same rows (lists.css), so nothing is rendered or read twice. *@
+        <div class="ged-card ged-list-table">
+            <div class="table-responsive"><table class="ged-table ged-row-hover">
+                <thead>
+                    <tr>
+                        @if (selectionArchivage)
+                        {
+                            <th class="ged-col-selection">
+                                <input type="checkbox" class="form-check-input" id="cocherTout"
+                                       title="Tout sélectionner" aria-label="Tout sélectionner" />
+                            </th>
+                        }
+                        <th>Document</th>
+                        <th>Direction</th>
+                        <th>Catégorie</th>
+                        <th>Date de publication</th>
+                        <th>Statut</th>
+                        <th>Visibilité</th>
+                        <th><span class="visually-hidden">Ouvrir</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Resultats)
+                    {
+                        bool nonLu = summary.UnreadOnPage.Contains(d.Id);
+                        <tr class="@(selectionArchivage && d.Statut != StatutDocument.EnCours ? "ged-ligne-non-archivable" : "")">
+                            @if (selectionArchivage)
+                            {
+                                <td class="ged-col-selection">
+                                    @if (d.Statut == StatutDocument.EnCours)
+                                    {
+                                        <input type="checkbox" class="form-check-input ged-case-document"
+                                               name="documentsSelectionnes" value="@d.Id"
+                                               aria-label="Sélectionner @d.Reference" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" title="Déjà archivé">&mdash;</span>
+                                    }
+                                </td>
+                            }
+                            <td class="ged-cell-doc">
+                                <div class="ged-list-doc">
+                                    @if (nonLu)
+                                    {
+                                        <span class="ged-unread-dot" aria-hidden="true"></span>
+                                    }
+                                    <span class="ged-ref">@d.Reference</span>
+                                    @if (nonLu)
+                                    {
+                                        <span class="ged-tag-new">Nouveau</span>
+                                    }
+                                </div>
+                                <div class="ged-list-doc__title">@d.Titre</div>
+                                @if (!Model.EspaceSpecialise)
+                                {
+                                    @* The all-spaces list keeps the table as narrow as a space's: type and author are said under the title. *@
+                                    <div class="ged-list-doc__sub">@d.TypeDocument · @d.Auteur</div>
+                                }
+                            </td>
+                            <td class="ged-cell-meta">@d.Direction</td>
+                            <td class="ged-cell-meta">@d.Categorie</td>
+                            <td class="ged-cell-meta ged-list-date">@d.DatePublication.ToString("dd/MM/yyyy")</td>
+                            <td class="ged-cell-pill">
+                                @if (d.Statut == StatutDocument.EnCours)
+                                {
+                                    <span class="ged-badge ged-badge-success"><span class="ged-dot" aria-hidden="true"></span>En ligne</span>
+                                }
+                                else
+                                {
+                                    <span class="ged-badge ged-badge-muted" title="@(d.DateArchivage?.ToString("dd/MM/yyyy"))"><span class="ged-dot" aria-hidden="true"></span>Archivé</span>
+                                }
+                            </td>
+                            <td class="ged-cell-pill">
+                                @if (d.VisibleParTous)
+                                {
+                                    <span class="ged-badge ged-badge-info">Tous</span>
+                                }
+                                else
+                                {
+                                    <span class="ged-badge ged-badge-warning"><i class="bi bi-lock" aria-hidden="true"></i>Restreint</span>
+                                }
+                                @if (d.EstBloque)
+                                {
+                                    <span class="ged-badge ged-badge-danger">Bloqué</span>
+                                }
+                            </td>
+                            <td class="ged-cell-open">
+                                <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Voir<span class="visually-hidden"> @d.Reference</span></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+        </div>
+    }
+    else
+    {
+        <div class="ged-list-empty">
+            <div class="ged-list-empty__art" aria-hidden="true"><i class="bi bi-search"></i></div>
+            <p class="ged-list-empty__title">@Model.LibelleAucunResultat</p>
+            <p class="ged-list-empty__text">Essayez un autre mot-clé ou retirez un filtre.</p>
+            <a asp-action="@(Model.Archives ? "Archives" : "Index")" class="btn btn-outline-secondary">Réinitialiser les filtres</a>
+        </div>
+    }
+
+    @if (Model.PageCount > 1)
+    {
+        @* The criteria travel in the links: the next page is the same search. *@
+        Func<int, Dictionary<string, string?>> versPage = page => new()
+        {
+            ["MotCle"] = Model.MotCle, ["DirectionId"] = Model.DirectionId?.ToString(), ["CategorieId"] = Model.CategorieId?.ToString(),
+            ["DateReference"] = Model.DateReference?.ToString("yyyy-MM-dd"),
+            ["DateArchivage"] = Model.DateArchivage?.ToString("yyyy-MM-dd"), ["DateDebut"] = Model.DateDebut?.ToString("yyyy-MM-dd"),
+            ["DateFin"] = Model.DateFin?.ToString("yyyy-MM-dd"), ["Page"] = page.ToString()
+        };
+        <nav class="ged-list-pages" aria-label="Pages des résultats">
+            <span class="text-muted small">@Model.TotalResultats document(s) — page @Model.Page sur @Model.PageCount</span>
+            <div class="d-flex gap-2">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="@(Model.Archives ? "Archives" : "Index")" asp-all-route-data="@versPage(Model.Page - 1)">Précédent</a>
+                }
+                @if (Model.Page < Model.PageCount)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="@(Model.Archives ? "Archives" : "Index")" asp-all-route-data="@versPage(Model.Page + 1)">Suivant</a>
+                }
+            </div>
+        </nav>
+    }
+</div>
+
+@if (selectionArchivage)
+{
+    @Html.Raw("</form>")
+}
+
+<script src="~/js/pages/documents-view.js" asp-append-version="true"></script>
+<script src="~/js/shell/morph.js" asp-append-version="true"></script>
+@if (selectionArchivage)
+{
+    <script src="~/js/pages/documents-index.js" asp-append-version="true"></script>
+}

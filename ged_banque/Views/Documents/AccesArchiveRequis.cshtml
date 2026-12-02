@@ -1,0 +1,106 @@
+@model ged_banque.ViewModels.AccesArchiveViewModel
+@using ged_banque.Models.Enums
+@{
+    ViewData["Title"] = "Document archivé";
+    var demande = Model.DemandeExistante;
+    bool enAttente = demande?.Statut == StatutDemandeAcces.EnAttente;
+    bool copieDisponible = Model.CopieDemandeId.HasValue;
+}
+
+@* The restricted-access state of an archived document, as one centered card (the id stays: it marks this page). *@
+<section class="ged-card ged-op-empty ged-op-empty--left" id="modalAccesArchive" aria-labelledby="accesArchiveTitre">
+    <div class="text-center">
+        <span class="ged-op-empty__icon" aria-hidden="true"><i class="bi bi-archive"></i></span>
+        <p class="ged-eyebrow mb-1"><span class="ged-badge ged-badge-muted">Archivé</span> Accès restreint</p>
+        <h1 class="ged-op-empty__title" id="accesArchiveTitre">@Model.Titre</h1>
+        <p class="ged-op-empty__meta">Référence : <span class="ged-ref">@Model.Reference</span></p>
+    </div>
+
+    <div class="ged-op-empty__body">
+        @if (copieDisponible)
+        {
+            <div class="ged-alert ged-alert-success">
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                <div>
+                    <span class="ged-badge ged-badge-success">Acceptée</span>
+                    Votre demande a été acceptée. Seule une copie temporaire du document est mise à votre disposition@(Model.DateExpirationAcces.HasValue ? $" jusqu'au {Model.DateExpirationAcces.Value:dd/MM/yyyy HH:mm}" : "").
+                </div>
+            </div>
+            <div class="ged-op-empty__split">
+                <a asp-action="Index" class="btn btn-outline-secondary">Fermer</a>
+                <span class="ged-page-actions">
+                    <a asp-action="ConsulterCopieDemande" asp-route-demandeId="@Model.CopieDemandeId" class="btn btn-primary">Consulter la copie</a>
+                    @if (ViewData["PeutTelecharger"] is true)
+                    {
+                        <a asp-action="TelechargerCopieDemande" asp-route-demandeId="@Model.CopieDemandeId" class="btn btn-outline-primary">Télécharger</a>
+                    }
+                </span>
+            </div>
+        }
+        else if (enAttente)
+        {
+            <div class="ged-alert ged-alert-info mb-0">
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                <div>
+                    <span class="ged-badge ged-badge-info">En attente</span>
+                    Votre demande du @demande!.DateDemande.ToString("dd/MM/yyyy") est en cours
+                    de traitement par l'administrateur.
+                    <div class="ged-op-cell-note">Motif indiqué : « @demande.Motif »</div>
+                </div>
+            </div>
+            <div class="ged-op-empty__split">
+                <span></span>
+                <a asp-action="Index" class="btn btn-primary">OK</a>
+            </div>
+        }
+        else
+        {
+            @if (demande == null)
+            {
+                <p class="ged-op-empty__text">
+                    Ce document est archivé et n'est plus directement accessible.
+                    Vous pouvez soumettre une demande de consultation à l'administrateur.
+                </p>
+            }
+            else if (demande.Statut == StatutDemandeAcces.Acceptee)
+            {
+                <div class="ged-alert ged-alert-warning">
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    <div>
+                        <span class="ged-badge ged-badge-warning">Expirée</span>
+                        La période de mise à disposition de votre demande du @demande.DateDemande.ToString("dd/MM/yyyy") est terminée.
+                        Vous pouvez soumettre une nouvelle demande si votre besoin persiste.
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="ged-alert ged-alert-danger">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <div>
+                        <span class="ged-badge ged-badge-danger">Refusée</span>
+                        Votre demande du @demande.DateDemande.ToString("dd/MM/yyyy") a été refusée.
+                        Vous pouvez soumettre une nouvelle demande ci-dessous si votre besoin persiste.
+                    </div>
+                </div>
+            }
+
+            <form asp-action="DemandeAcces" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="DocumentId" />
+                <input type="hidden" asp-for="Reference" />
+                <input type="hidden" asp-for="Titre" />
+                <div class="mb-3">
+                    <label asp-for="Motif" class="form-label"></label>
+                    <textarea asp-for="Motif" class="form-control" rows="3"
+                              placeholder="Expliquez pourquoi vous avez besoin de consulter ce document..."></textarea>
+                    <span asp-validation-for="Motif" class="text-danger"></span>
+                </div>
+                <div class="ged-op-empty__split">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-primary">@(demande == null ? "Envoyer la demande" : "Envoyer une nouvelle demande")</button>
+                </div>
+            </form>
+        }
+    </div>
+</section>

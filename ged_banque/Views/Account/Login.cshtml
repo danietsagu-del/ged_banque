@@ -1,0 +1,57 @@
+@model ged_banque.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Connexion";
+    Layout = "_LayoutAuth";
+}
+
+<p class="ged-auth-card__eyebrow ged-rise ged-rise-1">Connexion</p>
+<h1 class="ged-auth-card__title ged-rise ged-rise-2">Bon retour parmi nous</h1>
+<p class="ged-auth-card__sub ged-rise ged-rise-3">Connectez-vous avec votre adresse professionnelle.</p>
+
+@if (TempData["Message"] is string flash)
+{
+    <div class="ged-alert ged-alert-success" role="status">@flash</div>
+}
+@if (TempData["Erreur"] is string flashError)
+{
+    <div class="ged-alert ged-alert-danger" role="alert">@flashError</div>
+}
+
+<form asp-controller="Account" asp-action="Login" method="post" class="ged-auth-form" data-login-form novalidate>
+    <div asp-validation-summary="ModelOnly" class="ged-alert ged-alert-danger" role="alert"></div>
+
+    <input type="hidden" name="RoleSelectionne" value="Editeur" />
+
+    <div class="form-floating mb-3 ged-rise ged-rise-4">
+        <input asp-for="Email" type="email" value="" class="form-control" placeholder="exemple@africagoldenbank.com" autocomplete="off" autofocus />
+        <label asp-for="Email">Adresse e-mail</label>
+        <span asp-validation-for="Email" class="ged-field-error"></span>
+    </div>
+
+    <div class="form-floating ged-password ged-rise ged-rise-5">
+        @* id pwd: kept for the capture and probe scripts; the label points to it. *@
+        <input asp-for="MotDePasse" id="pwd" type="password" value="" class="form-control" placeholder="••••••••" autocomplete="new-password" data-password />
+        <label for="pwd">Mot de passe</label>
+        <button type="button" id="togglePwd" class="ged-password__toggle" data-password-toggle aria-label="Afficher le mot de passe" aria-pressed="false">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+        </button>
+        <span asp-validation-for="MotDePasse" class="ged-field-error"></span>
+    </div>
+    <p class="ged-caps" id="capsHint" role="status" hidden><i class="bi bi-capslock" aria-hidden="true"></i> Verr. Maj est activé.</p>
+
+    <details class="ged-auth-help ged-rise ged-rise-6">
+        <summary>Mot de passe oublié ?</summary>
+        <p>Demandez à l'administrateur de la GED de vous envoyer un lien pour choisir un nouveau mot de passe. Il arrive dans votre boîte professionnelle et reste valable 24 heures.</p>
+    </details>
+
+    <button type="submit" class="btn btn-primary ged-auth-submit ged-rise ged-rise-7" data-busy-label="Vérification…">
+        <span>Se connecter</span> <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </button>
+</form>
+
+<p class="ged-auth-foot ged-rise ged-rise-8"><i class="bi bi-shield-lock" aria-hidden="true"></i> Votre sécurité est notre priorité</p>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script src="~/js/pages/login.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,289 @@
+/* Application shell: sidebar, top bar, content area, and their responsive behaviour. */
+
+.ged-app { display: flex; min-height: 100vh; }
+
+/* The sidebar is 260px wide, 232px on a laptop screen (below 1440px) so the page keeps room for its tables. */
+:root { --ged-sidebar-w: 260px; }
+@media (max-width: 1439.98px) { :root { --ged-sidebar-w: 232px; } }
+
+.ged-sidebar {
+  width: var(--ged-sidebar-w); flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 6px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  padding: 18px 14px;
+  background: linear-gradient(180deg, #0E1B47 0%, #0A1435 100%);
+  color: #E8EBF5;
+  border-right: 1px solid rgba(255, 255, 255, .06);
+}
+:root[data-theme="dark"] .ged-sidebar { background: linear-gradient(180deg, #0B1230 0%, #070C20 100%); }
+
+.ged-brand {
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 10px 18px; text-decoration: none; color: #E8EBF5;
+}
+.ged-brand:hover { color: #fff; }
+.ged-brand-logo {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, #1D2F70, #0C173D);
+  box-shadow: inset 0 0 0 1px rgba(214, 180, 112, .45), 0 6px 18px -6px rgba(0, 0, 0, .6);
+}
+.ged-brand-logo i { font-size: 18px; color: #D6B470; }
+.ged-brand-title { color: #fff; font-weight: 650; font-size: 15px; letter-spacing: .02em; line-height: 1.2; }
+.ged-brand-sub { color: rgba(232, 235, 245, .55); font-size: 10.5px; line-height: 1.35; }
+
+.ged-nav { position: relative; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+/* The sliding marker (js/shell/nav-indicator.js): once it runs, it carries the active link's background and gold bar. */
+.ged-nav-indicator {
+  position: absolute; left: 0; right: 0; top: 0; height: 38px; z-index: 0; pointer-events: none; opacity: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .05));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  transition: transform var(--d3) var(--spring), height var(--d3) var(--spring), opacity var(--d2);
+}
+.ged-nav-indicator::before {
+  content: ""; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 0 3px 3px 0; background: #D6B470;
+}
+.ged-nav:not(.has-indicator) .ged-nav-indicator { display: none; }
+.ged-nav.has-indicator .ged-nav-link.active { background: transparent; box-shadow: none; }
+.ged-nav.has-indicator .ged-nav-link.active::before { display: none; }
+.ged-nav-link, .ged-nav-group-toggle { position: relative; z-index: 1; }
+
+.ged-nav-link {
+  position: relative; width: 100%;
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 12px; margin-bottom: 2px; border-radius: 10px;
+  border: 0; text-align: left; text-decoration: none; cursor: pointer;
+  background: transparent;
+  color: rgba(232, 235, 245, .72); font-weight: 500; font-size: 13px;
+  transition: color var(--d2) var(--ease-out), background-color var(--d2) var(--ease-out);
+}
+.ged-nav-link i { font-size: 15px; min-width: 16px; opacity: .8; }
+.ged-nav-link:hover { color: #fff; background: rgba(255, 255, 255, .05); }
+.ged-nav-link.active {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .05));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+.ged-nav-link.active::before {
+  content: ""; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 0 3px 3px 0; background: #D6B470;
+}
+.ged-nav-link.active i { opacity: 1; color: #D6B470; }
+.ged-nav-link .badge {
+  margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+  display: inline-grid; place-items: center;
+  font-size: 11px; font-weight: 650;
+  color: #1A1404 !important; background: #D6B470 !important;
+  box-shadow: 0 0 0 3px rgba(214, 180, 112, .15);
+}
+
+/* The sidebar's folders that unfold (Documents, Paramétrage, Administration). */
+.ged-nav-group { margin-bottom: 6px; }
+.ged-nav-group-toggle {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; margin-bottom: 2px; border: 0; border-radius: var(--r1); cursor: pointer;
+  background: transparent; text-align: left;
+  color: rgba(232, 235, 245, .62); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  transition: color var(--d2) var(--ease-out);
+}
+.ged-nav-group-toggle > i:first-child { font-size: 13px; min-width: 16px; }
+.ged-nav-group-toggle:hover { color: rgba(232, 235, 245, .85); }
+.ged-nav-group-toggle.has-active { color: rgba(232, 235, 245, .8); }
+.ged-nav-group-toggle.has-active > i:first-child { color: #D6B470; }
+/* On the night sidebar the focus outline is gold. */
+.ged-sidebar :focus-visible { outline-color: #D6B470; }
+.ged-nav-chevron { margin-left: auto; font-size: 11px; transition: transform var(--d2) var(--ease-out); }
+.ged-nav-group-toggle.collapsed .ged-nav-chevron { transform: rotate(-90deg); }
+.ged-nav-sublink { padding-left: 14px; }
+
+.ged-sidebar-foot { padding: 10px 0 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.ged-sidebar-user {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none;
+  background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  transition: background-color var(--d2) var(--ease-out);
+}
+.ged-sidebar-user:hover { background: rgba(255, 255, 255, .08); }
+.ged-avatar {
+  border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, #E3C88C, #B8913F); color: #1A1404; font-weight: 700; letter-spacing: .02em;
+}
+.ged-avatar--34 { width: 34px; height: 34px; font-size: 11px; }
+.ged-avatar--32 { width: 32px; height: 32px; font-size: 11px; }
+.ged-sidebar-user__text { min-width: 0; flex: 1; }
+.ged-sidebar-user__name {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #fff; font-size: 12px; font-weight: 600;
+}
+.ged-sidebar-user__role { color: rgba(232, 235, 245, .55); font-size: 10.5px; }
+.ged-copy { color: rgba(232, 235, 245, .55); font-size: 10px; text-align: center; margin-top: 10px; }
+
+.ged-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.ged-topbar {
+  position: sticky; top: 0; z-index: 20;
+  height: 62px; padding: 0 32px;
+  display: flex; align-items: center; gap: 14px;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+/* Breadcrumb: section, then the page's title. */
+.ged-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink-3); font-size: 13px; }
+.ged-crumbs i { font-size: 10px; }
+.ged-crumbs__page { color: var(--ink); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ged-topbar-spacer { flex: 1; }
+
+/* The search button that opens the palette (replaces the search form once the script runs). */
+.ged-search-trigger {
+  display: flex; align-items: center; gap: 10px; width: 320px; height: 38px; padding: 0 10px 0 12px;
+  border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface); box-shadow: var(--sh-1);
+  color: var(--ink-3); font: inherit; font-size: 13px; text-align: left; cursor: text;
+  transition: border-color var(--d2) var(--ease-out), box-shadow var(--d2) var(--ease-out);
+}
+.ged-search-trigger[hidden] { display: none; }
+.ged-search-trigger:hover { border-color: color-mix(in oklab, var(--gold) 60%, var(--line-2)); box-shadow: 0 0 0 4px var(--gold-soft); }
+.ged-search-trigger__label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ged-kbd {
+  white-space: nowrap; padding: 2px 6px; border-radius: 6px;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2);
+  font: 600 11px var(--font, inherit); box-shadow: none;
+}
+
+.ged-icon-btn {
+  width: 38px; height: 38px; border-radius: 11px; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center; color: var(--ink-2); font-size: 17px;
+  transition: background-color var(--d2), color var(--d2);
+}
+.ged-icon-btn:hover { background: var(--surface-3); color: var(--ink); }
+
+.ged-account { border-left: 1px solid var(--line); padding-left: 14px; }
+.ged-account__trigger { border: none; background: none; }
+.ged-account__chevron { font-size: 10px; color: var(--ink-3); }
+.ged-user-name { line-height: 1.3; text-align: left; max-width: 160px; }
+/* The name and the role stay on one line each (cut with an ellipsis if they cannot fit): they used to wrap to three lines. */
+.ged-user-name__name { display: block; font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ged-user-name__role { display: block; font-size: 10.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ged-topbar-search { position: relative; }
+.ged-topbar-search[hidden] { display: none; }
+.ged-topbar-search input {
+  width: 320px; height: 38px; padding: 0 12px 0 36px; border-radius: 11px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 13px; box-shadow: var(--sh-1);
+  transition: border-color var(--d2) var(--ease-out), box-shadow var(--d2) var(--ease-out);
+}
+.ged-topbar-search input::placeholder { color: var(--ink-3); }
+.ged-topbar-search input:hover { border-color: color-mix(in oklab, var(--gold) 60%, var(--line-2)); box-shadow: 0 0 0 4px var(--gold-soft); }
+.ged-topbar-search input:focus { outline: 2px solid transparent; border-color: var(--focus-ring); box-shadow: 0 0 0 4px var(--gold-soft); }
+.ged-topbar-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: 14px; pointer-events: none; }
+
+.ged-bell {
+  position: relative; width: 38px; height: 38px; border-radius: 11px;
+  display: grid; place-items: center;
+  color: var(--ink-2); font-size: 17px; text-decoration: none;
+  transition: background-color var(--d2), color var(--d2);
+}
+.ged-bell:hover { background: var(--surface-3); color: var(--ink); }
+/* The account menu trigger is a bare button: no lift or shadow on hover. */
+.ged-topbar .dropdown > .btn:hover { transform: none; box-shadow: none; }
+.ged-bell .badge-count {
+  position: absolute; top: 4px; right: 3px;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; color: #1A1404; background: var(--gold);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.ged-content {
+  flex: 1; overflow: auto;
+  width: 100%; max-width: 1320px; margin: 0 auto;
+  padding: 30px 40px 80px;
+  background: transparent;
+}
+
+.ged-content--bare { min-height: 100vh; }
+
+/* Page title: the first heading of the content names the page. */
+.ged-content > h3:first-child,
+.ged-content > :first-child > h3:first-child,
+.ged-page-header h1 {
+  font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; color: var(--ink);
+}
+
+/* Back button (top bar, secondary pages) */
+.ged-back {
+  flex: none; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+  border-radius: 10px; border: 1px solid transparent; background: var(--primary); box-shadow: var(--sh-1);
+  color: var(--primary-ink); font-size: 13px; font-weight: 550; text-decoration: none; cursor: pointer;
+  transition: transform var(--d1) var(--ease-out), box-shadow var(--d2) var(--ease-out), background-color var(--d1) var(--ease-out);
+}
+.ged-back:hover { color: var(--primary-ink); background: var(--night-2); transform: translateY(-1px); box-shadow: var(--sh-2); }
+:root[data-theme="dark"] .ged-back:hover { background: #FFFFFF; }
+
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  /* On a small laptop screen the page gives a little less margin to its content (tables and forms keep their room). */
+  .ged-content { padding-left: 24px; padding-right: 24px; }
+}
+/* On a small laptop screen (the sidebar is still there) the top bar keeps to the window: the breadcrumb gives way to the back button and
+   the search may shrink, otherwise the whole page scrolls sideways. */
+@media (max-width: 1100px) {
+  .ged-back ~ .ged-crumbs { display: none; }
+  .ged-search-trigger { width: auto; flex: 0 1 220px; min-width: 120px; }
+}
+@media (max-width: 992px) {
+  .ged-sidebar { position: fixed; z-index: 40; width: 280px; transform: translateX(-102%); transition: transform var(--d3) var(--ease-out); box-shadow: var(--sh-3); }
+  .ged-sidebar.open { transform: translateX(0); }
+  .ged-topbar { padding: 0 16px; }
+  .ged-topbar-search input { width: 180px; }
+  .ged-search-trigger { width: 220px; }
+  .ged-content { padding: 22px 16px 60px; }
+}
+/* Small screens: the top bar never overflows the window (or every page would scroll sideways). The user's name and role
+   are hidden (the avatar and its menu stay), the search takes the remaining room. */
+@media (max-width: 576px) {
+  .ged-topbar { padding: 0 12px; gap: 10px; }
+  .ged-topbar-spacer { display: none; }
+  .ged-topbar-search { flex: 1 1 auto; min-width: 0; }
+  .ged-topbar-search input { width: 100%; min-width: 0; }
+  .ged-user-name { display: none; }
+  .ged-crumbs { display: none; }
+  .ged-search-trigger { flex: 1 1 auto; width: auto; min-width: 0; }
+  .ged-search-trigger .ged-kbd { display: none; }
+  .ged-topbar .dropdown { padding-left: 10px !important; }
+}
+.ged-burger {
+  display: none; width: 38px; height: 38px; border-radius: 11px; place-items: center;
+  background: none; border: none; font-size: 20px; color: var(--ink); cursor: pointer;
+}
+.ged-burger:hover { background: var(--surface-3); }
+@media (max-width: 992px) { .ged-burger { display: inline-grid; } }
+
+
+
+/* ---------- Page transitions ----------
+   Cross-document view transitions (same origin): the sidebar and the top bar stay in place, the content fades and slides.
+   Only when motion is not reduced; a browser without them navigates as before. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  /* Named only while the transition runs (class set by js/shell/theme-boot.js): a permanent name would make each block a
+     stacking context, and a Bootstrap modal inside the content would sit under its backdrop. */
+  .ged-vt-page .ged-sidebar { view-transition-name: ged-sidebar; }
+  .ged-vt-page .ged-topbar { view-transition-name: ged-topbar; }
+  .ged-vt-page .ged-content { view-transition-name: ged-content; }
+  ::view-transition-old(ged-content) { animation: ged-vt-out var(--d2) var(--ease-io) both; }
+  ::view-transition-new(ged-content) { animation: ged-vt-in var(--d3) var(--ease-out) both; }
+}
+@keyframes ged-vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes ged-vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Theme switch (js/shell/theme.js): one snapshot of the whole page, revealed by a growing circle. */
+.ged-vt-theme .ged-sidebar, .ged-vt-theme .ged-topbar, .ged-vt-theme .ged-content { view-transition-name: none; }
+.ged-vt-theme::view-transition-old(root), .ged-vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

@@ -1,0 +1,51 @@
+@model List<ged_banque.Models.Direction>
+@{
+    ViewData["Title"] = "Directions";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration</p>
+        <h1 class="ged-list-head__title">Directions</h1>
+        <p class="ged-list-head__sub">@Model.Count direction(s)</p>
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle direction</a>
+    </div>
+</header>
+
+<div class="ged-card ged-admin-table">
+    @if (Model.Any())
+    {
+        <div class="table-responsive"><table class="ged-table ged-row-hover align-middle">
+            <thead><tr><th>Nom</th><th>Code</th><th class="ged-col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="ged-admin-name">@d.Nom</td>
+                        <td><span class="ged-ref">@d.Code</span></td>
+                        <td class="ged-col-actions">
+                            <div class="ged-row-actions">
+                                <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            data-confirm="Confirmer la suppression ?">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+    else
+    {
+        <div class="ged-list-empty">
+            <div class="ged-list-empty__art" aria-hidden="true"><i class="bi bi-building"></i></div>
+            <p class="ged-list-empty__title">Aucune direction pour le moment</p>
+        </div>
+    }
+</div>

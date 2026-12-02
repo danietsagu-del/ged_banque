@@ -1,0 +1,145 @@
+/* The document page and its preview (Documents/Details, Documents/Previsualiser). Tokens only: both themes work through them. */
+
+/* ---------- Header: reference chip + badges, the title as the one h1, actions on the right ---------- */
+.ged-doc-head { align-items: flex-start; }
+.ged-doc-head__main { min-width: 0; flex: 1 1 320px; }
+.ged-doc-head__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
+.ged-doc-head .ged-list-head__title { overflow-wrap: anywhere; }
+.ged-doc-head__actions { align-items: center; }
+.ged-doc-head__actions form { margin: 0; }
+
+/* ---------- Details: main column + side card ---------- */
+.ged-doc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.ged-doc-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ged-doc-side { position: sticky; top: 80px; min-width: 0; max-height: calc(100vh - 96px); overflow-y: auto; }
+
+.ged-doc-card-head { flex-wrap: wrap; gap: 10px; }
+.ged-doc-card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ged-doc-notified { color: var(--ink-2); font-size: 12.5px; }
+
+/* The versions table sits flush in its card (Bootstrap's own table chrome is neutralised). */
+.ged-doc-versions .table,
+.ged-doc-zip .table { --bs-table-bg: transparent; margin: 0; }
+.ged-doc-versions .table > :not(caption) > * > *,
+.ged-doc-zip .table > :not(caption) > * > * { padding: 13px 16px; box-shadow: none; }
+.ged-doc-versions .table > thead > tr > th,
+.ged-doc-zip .table > thead > tr > th { padding: 12px 16px; }
+.ged-doc-versions .table > thead > tr > th { white-space: normal; }
+/* The fingerprint row sits right under its version, without a line between the two. */
+.ged-doc-versions .table > tbody > tr:has(+ .ged-doc-fp-row) > * { border-bottom-width: 0; }
+.ged-doc-versions .table > tbody > tr.ged-doc-fp-row > * { padding-top: 0; padding-bottom: 12px; }
+.ged-doc-fp-row .ged-rv-fingerprint { margin-top: 0; }
+.ged-doc-fp-row .ged-rv-fingerprint code { display: block; margin-top: 2px; padding: 2px 6px; overflow-wrap: anywhere; }
+.ged-doc-validity { white-space: nowrap; }
+/* The archives the document is in: a list over the whole width, long names wrap. */
+.ged-doc-zip code { overflow-wrap: anywhere; }
+.ged-doc-zip__list { margin: 0; padding: 4px 22px 16px; list-style: none; }
+.ged-doc-zip__list > li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ged-doc-zip__list > li:last-child { border-bottom: 0; }
+.ged-doc-zip__detail { margin-top: 4px; color: var(--ink-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.ged-doc-validity__end { color: var(--ink-2); font-size: 12px; }
+.ged-doc-version-actions { text-align: right; }
+.ged-doc-version-actions .btn { margin: 2px 0 2px 6px; }
+
+.ged-doc-zip__intro { margin: 0; padding: 14px 22px 4px; color: var(--ink-2); font-size: 13px; }
+.ged-doc-path { margin-top: 2px; color: var(--ink-2); font-size: 12px; overflow-wrap: anywhere; }
+
+/* Metadata of the side card: a label above its value, hairlines between rows. */
+.ged-doc-facts { margin: 0; padding: 6px 22px 10px; }
+.ged-doc-facts > div { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.ged-doc-facts > div:last-child { border-bottom: 0; }
+.ged-doc-facts dt { margin: 0 0 3px; color: var(--ink-2); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.ged-doc-facts dd { margin: 0; color: var(--ink); font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; }
+.ged-doc-directions { color: var(--ink-2); font-weight: 400; }
+
+.ged-doc-back { margin: 22px 0 0; }
+
+/* ---------- Preview: the reading page ---------- */
+.ged-preview {
+  border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); overflow: hidden;
+}
+/* The viewer height is the lane B contract's custom property, set here for the page (the element declares its own default). */
+.ged-preview .ged-viewer { --ged-viewer-height: max(420px, calc(100vh - 300px)); --ged-viewer-gap: 16px; --ged-viewer-bg: var(--surface-2); }
+.ged-preview__image {
+  display: flex; align-items: center; justify-content: center; height: max(420px, calc(100vh - 300px)); padding: 16px; box-sizing: border-box;
+}
+.ged-preview__img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* ---------- Reading page: thread, immersive mode, title morph ---------- */
+
+/* The reading thread: a thin gold bar fixed under the top bar, driven by js/pages/reader.js through --ged-read (0 to 1). */
+.ged-read-thread { position: fixed; top: 62px; left: var(--ged-sidebar-w, 260px); right: 0; height: 3px; z-index: 25; pointer-events: none; }
+.ged-read-thread__bar {
+  display: block; height: 100%; background: var(--gold); transform-origin: left center; transform: scaleX(var(--ged-read, 0));
+  box-shadow: 0 0 8px var(--gold-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ged-read-thread__bar { transition: transform var(--d2) var(--ease-out); }
+}
+@media (max-width: 992px) { .ged-read-thread { left: 0; } }
+
+/* The button that toggles the immersive mode: a gold tone while it is on. */
+.ged-reader-toggle[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
+
+/* Immersive mode (class on <html>, set by js/pages/reader.js): no sidebar, no top bar; the page is one column the height of the
+   window, the viewer takes what the compact header and the declaration leave. */
+.ged-immersive .ged-sidebar, .ged-immersive .ged-topbar { display: none; }
+.ged-immersive .ged-read-thread { top: 0; left: 0; }
+.ged-immersive .ged-content {
+  display: flex; flex-direction: column; gap: 10px; height: 100vh; height: 100dvh; max-width: none; padding: 10px 16px 12px; overflow: hidden;
+}
+.ged-immersive .ged-content > * { flex: none; margin-top: 0; margin-bottom: 0; }
+.ged-immersive .ged-doc-head { flex-wrap: nowrap; align-items: center; gap: 12px; margin: 0; padding: 0; }
+.ged-immersive .ged-doc-head .ged-eyebrow, .ged-immersive .ged-doc-head__meta { display: none; }
+.ged-immersive .ged-doc-head .ged-list-head__title { margin: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ged-immersive .ged-doc-head__main { flex: 1 1 0; min-width: 0; }
+.ged-immersive .ged-doc-head__actions { flex: none; }
+@media (max-width: 575.98px) {
+  .ged-immersive .ged-doc-head { flex-direction: column; align-items: stretch; gap: 6px; }
+  .ged-immersive .ged-doc-head__main { flex: none; }
+  .ged-immersive .ged-doc-head .ged-list-head__title {
+    white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  }
+}
+.ged-immersive .ged-content > .ged-preview { flex: 1 1 0; min-height: 0; }
+.ged-immersive .ged-preview .ged-viewer { --ged-viewer-height: 100%; }
+
+/* Title morph (js/shell/morph.js): the name exists only while the transition runs, on the clicked title and on the h1. */
+.ged-vt-doc-title { view-transition-name: ged-doc-title; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(ged-doc-title) { animation-duration: var(--d3); animation-timing-function: var(--ease-out); }
+}
+
+/* ---------- Laptop screens: the two sections stay side by side, made more compact ---------- */
+/* The versions and the information card stay in two sections down to 992px. Below 1400px the card is narrower and the table of the
+   versions is compact (headers that wrap, buttons one above the other) so that both fit without any horizontal scroll. */
+@media (max-width: 1399.98px) {
+  .ged-doc-layout { grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; }
+  .ged-doc-main .ged-table th { white-space: normal; }
+  .ged-doc-main .ged-table th, .ged-doc-main .ged-table td { padding-left: 10px; padding-right: 10px; }
+  .ged-doc-version-actions { white-space: normal; }
+  .ged-doc-version-actions .btn { display: block; margin: 4px 0 4px auto; }
+}
+
+/* ---------- Narrow screens: one column ---------- */
+@media (max-width: 991.98px) {
+  .ged-doc-layout { grid-template-columns: minmax(0, 1fr); }
+  .ged-doc-side { position: static; max-height: none; overflow: visible; }
+  .ged-doc-version-actions .btn { display: inline-block; margin: 2px 0 2px 6px; }
+}
+@media (max-width: 575.98px) {
+  .ged-doc-head { flex-direction: column; align-items: stretch; }
+  .ged-doc-head__main { flex-basis: auto; }
+  .ged-doc-card-actions { justify-content: flex-start; }
+  .ged-preview .ged-viewer { --ged-viewer-height: max(380px, calc(100vh - 330px)); --ged-viewer-gap: 8px; }
+  .ged-preview__image { height: max(380px, calc(100vh - 330px)); }
+}
+
+@media print {
+  /* The list pages hide their header in print; a document keeps its title and reference. */
+  .ged-list-head.ged-doc-head { display: flex !important; }
+  .ged-doc-head__actions, .ged-doc-card-actions, .ged-doc-version-actions, .ged-doc-back { display: none; }
+  /* Printing from the immersive mode prints the whole page, without the reading thread. */
+  .ged-immersive .ged-content { height: auto; overflow: visible; }
+  .ged-read-thread { display: none; }
+}

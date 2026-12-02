@@ -1,0 +1,49 @@
+@model ged_banque.ViewModels.GuideUtilisationViewModel
+@{
+    ViewData["Title"] = "Gérer le guide d'utilisation";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Aide</p>
+        <h1 class="ged-list-head__title">Gérer le guide d'utilisation</h1>
+    </div>
+</header>
+
+<form asp-action="Gerer" method="post" enctype="multipart/form-data" class="ged-card ged-op-form" data-submit-once>
+    <div class="ged-op-form__body">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Titre" class="form-label"></label>
+            <input asp-for="Titre" class="form-control" />
+            <span asp-validation-for="Titre" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control"></textarea>
+        </div>
+        <div class="mb-0">
+            <label asp-for="Fichier" class="form-label"></label>
+            <input asp-for="Fichier" type="file" class="form-control" data-max-bytes="@ged_banque.Infrastructure.UploadLimits.MultipartBytes" />
+            <span asp-validation-for="Fichier" class="text-danger"></span>
+            @if (!string.IsNullOrWhiteSpace(Model.NomFichierActuel))
+            {
+                <div class="form-text">
+                    Fichier actuel : <strong>@Model.NomFichierActuel</strong>. Laisse ce champ vide pour ne pas le remplacer.
+                </div>
+            }
+        </div>
+    </div>
+    <div class="ged-op-form__actions">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

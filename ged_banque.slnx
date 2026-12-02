@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ged_banque/ged_banque.csproj" />
+  <Project Path="tests/ged_banque.Tests/ged_banque.Tests.csproj" />
+</Solution>

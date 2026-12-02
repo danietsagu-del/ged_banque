@@ -1,0 +1,42 @@
+@*
+    Conteneur global des notifications transitoires (toasts).
+    Centralise l'affichage des messages provenant de TempData afin que toutes les
+    pages utilisent le même style et le même comportement (auto-fermeture animée).
+
+    Clés reconnues :
+      - TempData["Message"]        -> succès
+      - TempData["Erreur"]         -> erreur / refus
+      - TempData["Info"]           -> information
+      - TempData["Avertissement"]  -> avertissement
+*@
+@{
+    var notifications = new List<(string Type, string Icone, string Texte)>();
+
+    void Ajouter(string type, string icone, object? valeur)
+    {
+        var texte = valeur as string;
+        if (!string.IsNullOrWhiteSpace(texte))
+        {
+            notifications.Add((type, icone, texte));
+        }
+    }
+
+    Ajouter("succes", "bi-check-circle-fill", TempData["Message"]);
+    Ajouter("info", "bi-info-circle-fill", TempData["Info"]);
+    Ajouter("avertissement", "bi-exclamation-triangle-fill", TempData["Avertissement"]);
+    Ajouter("erreur", "bi-x-octagon-fill", TempData["Erreur"]);
+}
+
+@if (notifications.Count > 0)
+{
+    <div class="ged-toasts" id="gedToasts" aria-live="polite" aria-atomic="true">
+        @foreach (var n in notifications)
+        {
+            <div class="ged-toast ged-toast--@n.Type" role="status">
+                <i class="ged-toast__icon bi @n.Icone"></i>
+                <span class="ged-toast__msg">@n.Texte</span>
+                <button type="button" class="ged-toast__close" aria-label="Fermer">&times;</button>
+            </div>
+        }
+    </div>
+}

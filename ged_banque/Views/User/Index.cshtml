@@ -1,0 +1,148 @@
+@model List<ged_banque.ViewModels.EmployeListItemViewModel>
+@{
+    ViewData["Title"] = "Comptes utilisateurs";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Administration</p>
+        <h1 class="ged-list-head__title">Comptes utilisateurs</h1>
+        <p class="ged-list-head__sub">@Model.Count compte(s)</p>
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouveau compte</a>
+    </div>
+</header>
+
+@if (TempData["LienUnique"] is string lien)
+{
+    <div class="ged-alert ged-alert-warning ged-admin-link" role="status">
+        <i class="bi bi-key" aria-hidden="true"></i>
+        <div>
+            <strong>Lien de définition du mot de passe (affiché une seule fois, valable 1 heure) :</strong><br />
+            <code>@lien</code>
+        </div>
+    </div>
+}
+
+@* No scroll container here: the row menus must open over the card instead of being clipped by it (the small columns fold under the name). *@
+<div class="ged-card ged-admin-table ged-admin-table--menus">
+<table class="ged-table ged-row-hover align-middle">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th class="ged-admin-email-col">Email</th>
+            <th class="d-none d-md-table-cell">Rôle et direction</th>
+            <th>Statut</th>
+            <th><span class="visually-hidden">Actions</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>
+                    <div class="ged-admin-name">@e.NomComplet</div>
+                    @* The matricule goes under the name (one column less): the e-mail address keeps its room and stays on one line. *@
+                    <div class="ged-admin-sub"><span class="ged-ref">@e.Matricule</span></div>
+                    @* Petits écrans : le rôle et la direction passent sous le nom (les colonnes sont masquées). *@
+                    <div class="d-md-none ged-admin-sub">@RoleNames.Label(e.Role) · @e.Direction</div>
+                    <div class="ged-admin-sub ged-admin-email-sub">@e.Email</div>
+                </td>
+                <td class="ged-admin-email-col ged-admin-email">@e.Email</td>
+                <td class="d-none d-md-table-cell"><span class="ged-badge ged-badge-muted">@RoleNames.Label(e.Role)</span><div class="ged-admin-sub">@e.Direction</div></td>
+                <td class="ged-admin-badges">
+                    @if (e.EstActif)
+                    {
+                        <span class="ged-badge ged-badge-success"><span class="ged-dot" aria-hidden="true"></span>Actif</span>
+                    }
+                    else
+                    {
+                        <span class="ged-badge ged-badge-danger"><span class="ged-dot" aria-hidden="true"></span>Désactivé</span>
+                    }
+                    @if (e.LockedOut)
+                    {
+                        <span class="ged-badge ged-badge-danger" title="Trop de mots de passe erronés : le compte est verrouillé pour un temps.">Verrouillé</span>
+                    }
+                    @if (e.InitialPasswordExpired)
+                    {
+                        <span class="ged-badge ged-badge-warning" title="Le mot de passe initial n'ouvre plus ce compte : envoyez-lui un lien par e-mail.">Mot de passe initial expiré</span>
+                    }
+                    else if (e.OnInitialPassword)
+                    {
+                        <span class="ged-badge ged-badge-info" title="La personne n'a pas encore choisi son mot de passe.">Mot de passe initial</span>
+                    }
+                </td>
+                <td class="text-end">
+                    @{
+                        bool estAdmin = User.IsInRole("AdministrateurIT");
+                        // The action offered only when there is a second factor to remove (and what it does is said in its name).
+                        bool peutMfa = estAdmin && e.MfaActive && (e.Role == RoleNames.AdministrateurIT || e.Role == RoleNames.HumanResources);
+                        // Nobody acts on their own account: no menu on one's own row (the server refuses it anyway).
+                        bool maLigne = string.Equals(e.Email, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+                    }
+                    @if ((e.EstActif || estAdmin) && !maLigne)
+                    {
+                        <div class="dropdown ged-menu-actions">
+                            <button class="ged-menu-actions__declencheur" type="button"
+                                    id="menuActionsUtilisateur-@e.Id" data-bs-toggle="dropdown" aria-expanded="false"
+                                    title="Actions" aria-label="Actions">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuActionsUtilisateur-@e.Id">
+                                @if (e.EstActif)
+                                {
+                                    <li>
+                                        <form asp-action="SendSetupLink" asp-route-employeId="@e.Id" method="post">
+                                            <button type="submit" class="dropdown-item"><i class="bi bi-envelope"></i>Envoyer un lien par e-mail</button>
+                                        </form>
+                                    </li>
+                                    @if (e.LockedOut) // only an account locked right now can be unlocked
+                                    {
+                                        <li>
+                                            <form asp-action="Unlock" asp-route-employeId="@e.Id" method="post">
+                                                <button type="submit" class="dropdown-item"><i class="bi bi-unlock"></i>Déverrouiller</button>
+                                            </form>
+                                        </li>
+                                    }
+                                }
+                                @if (estAdmin)
+                                {
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Edit" asp-route-employeId="@e.Id"><i class="bi bi-pencil"></i>Modifier</a>
+                                    </li>
+                                }
+                                @if (peutMfa)
+                                {
+                                    <li>
+                                        <form asp-action="ResetMfa" asp-route-employeId="@e.Id" method="post"
+                                              data-confirm="Supprimer le mot de passe et le deuxième facteur de ce compte ?">
+                                            <button type="submit" class="dropdown-item"><i class="bi bi-shield-lock"></i>Supprimer le mot de passe et le 2<sup>e</sup> facteur</button>
+                                        </form>
+                                    </li>
+                                }
+                                @if (estAdmin)
+                                {
+                                    <li>
+                                        <form asp-action="@(e.EstActif ? "Deactivate" : "Reactivate")" asp-route-employeId="@e.Id" method="post"
+                                              data-confirm="@(e.EstActif ? "Désactiver ce compte ? La personne ne pourra plus se connecter." : "Réactiver ce compte ?")">
+                                            <button type="submit" class="dropdown-item"><i class="bi @(e.EstActif ? "bi-person-x" : "bi-person-check")"></i>@(e.EstActif ? "Désactiver" : "Réactiver")</button>
+                                        </form>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!Model.Any())
+{
+    <div class="ged-list-empty">
+        <div class="ged-list-empty__art" aria-hidden="true"><i class="bi bi-people"></i></div>
+        <p class="ged-list-empty__title">Aucun compte pour le moment</p>
+    </div>
+}
+</div>

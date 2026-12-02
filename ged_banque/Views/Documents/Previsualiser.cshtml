@@ -1,0 +1,68 @@
+﻿@model ged_banque.ViewModels.PrevisualisationViewModel
+@{
+    ViewData["Title"] = $"Aperçu - {Model.Titre}";
+}
+
+<header class="ged-page-header ged-list-head ged-doc-head">
+    <div class="ged-doc-head__main">
+        <p class="ged-eyebrow">Aperçu</p>
+        <div class="ged-doc-head__meta">
+            <span class="ged-ref">@Model.Reference</span>
+            <span class="ged-badge ged-badge-version">v@(Model.NumeroVersion)</span>
+            @if (Model.EstArchivee)
+            {
+                <span class="ged-badge ged-badge-muted">Version archivée</span>
+            }
+        </div>
+        <h1 class="ged-list-head__title">@Model.Titre</h1>
+    </div>
+    <div class="ged-page-actions ged-doc-head__actions">
+        @if (!Model.EstImage)
+        {
+            @* Revealed by js/pages/reader.js (no script, no button). Toggles the full-height reading mode; the key F does the same. *@
+            <button type="button" class="btn btn-outline-secondary ged-reader-toggle" data-reader-immersive hidden
+                    aria-pressed="false" aria-keyshortcuts="F" title="Lecture immersive (F)">
+                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> Lecture immersive
+            </button>
+        }
+        @if (ViewData["PeutTelecharger"] is true)
+        {
+            <a asp-action="Telecharger" asp-route-versionId="@Model.VersionId" class="btn btn-outline-secondary">Télécharger</a>
+        }
+        <a asp-action="Details" asp-route-id="@Model.DocumentId" class="btn btn-primary">Retour</a>
+    </div>
+</header>
+
+@if (Model.EstArchivee)
+{
+    <div class="ged-alert ged-alert-warning" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <span>Vous consultez une <strong>version archivée</strong>.</span>
+    </div>
+}
+
+@if (!Model.EstImage)
+{
+    @* The reading thread: a thin gold bar under the top bar, driven by the viewer's ged:read-progress (js/pages/reader.js). Decorative:
+       the polite status below is its text equivalent, updated every 10 %. *@
+    <div class="ged-read-thread" data-reader-thread aria-hidden="true"><span class="ged-read-thread__bar"></span></div>
+    <p class="visually-hidden" role="status" aria-live="polite" data-reader-status></p>
+}
+
+<div class="ged-preview">
+    @if (Model.EstImage)
+    {
+        <div class="ged-preview__image">
+            <img src="@Url.Action("PrevisualiserFlux", new { versionId = Model.VersionId })"
+                 class="ged-preview__img" alt="@Model.Titre" />
+        </div>
+    }
+    else
+    {
+        <partial name="_DocumentViewer" model="@(new ged_banque.ViewModels.DocumentViewerModel(Model.DocumentId, Model.VersionId, Model.NumeroVersion, Model.Titre, Url.Action("PrevisualiserFlux", new { versionId = Model.VersionId })!))" />
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/reader.js" asp-append-version="true"></script>
+}

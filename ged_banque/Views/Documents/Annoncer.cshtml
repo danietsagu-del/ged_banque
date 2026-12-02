@@ -1,0 +1,54 @@
+@model ged_banque.ViewModels.PublicationAnnouncementViewModel
+@{
+    ViewData["Title"] = "Notifier par mail";
+    bool dejaAnnoncee = Model.AlreadySentAt.HasValue;
+    bool envoiPossible = Model.Refusal == null && !dejaAnnoncee;
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Documents</p>
+        <h1 class="ged-list-head__title">Notifier par mail</h1>
+        <p class="ged-list-head__sub">
+            <span class="ged-ref">@Model.Reference</span> @Model.Title
+            <span>(@Model.TypeName@(Model.VersionNumber > 1 ? $", version {Model.VersionNumber}" : ""))</span>
+        </p>
+    </div>
+</header>
+
+@if (Model.Refusal != null)
+{
+    <div class="ged-alert ged-alert-warning">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <div>@Model.Refusal</div>
+    </div>
+}
+@if (dejaAnnoncee)
+{
+    <div class="ged-alert ged-alert-info">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <div>
+            Cette version a déjà été notifiée le @Model.AlreadySentAt!.Value.ToString("dd/MM/yyyy à HH:mm")
+            par @Model.AlreadySentBy (@Model.AlreadySentCount destinataire(s)). Une version ne peut être notifiée qu'une seule fois.
+        </div>
+    </div>
+}
+
+@if (envoiPossible)
+{
+    <partial name="_AnnouncementCompose" model="Model" />
+}
+else
+{
+    <a asp-action="Details" asp-route-id="@Model.DocumentId" class="btn btn-primary">Retour à la fiche</a>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    @if (envoiPossible)
+    {
+        <script src="~/js/annonce-compose.js" asp-append-version="true"></script>
+    }
+}

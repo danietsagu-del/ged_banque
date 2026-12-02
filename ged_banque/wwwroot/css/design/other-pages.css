@@ -1,0 +1,132 @@
+/* The other application pages (guide, import, mass archiving, announcements, e-mail history, error and access pages).
+   Every class here is prefixed ged-op- so that it never collides with the other page stylesheets. */
+
+/* ---------- Form pages: one card, fields on top, actions in a footer ---------- */
+.ged-op-form { max-width: 720px; padding: 0; }
+.ged-op-form__body { padding: 22px; }
+.ged-op-form__body .form-label { font-size: 12.5px; font-weight: 550; color: var(--ink-2); margin-bottom: 6px; }
+.ged-op-form__body .form-text { color: var(--ink-2); }
+.ged-op-form__actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px;
+  border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 var(--r3) var(--r3);
+}
+.ged-op-form__section {
+  margin: 24px 0 14px; padding-top: 20px; border-top: 1px solid var(--line);
+  font-size: 15px; font-weight: 600; color: var(--ink);
+}
+
+/* A choice given as a card (who may see a document): the radio and its label are the click target. */
+.ged-op-choice {
+  display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; padding: 14px 16px;
+  border: 1px solid var(--line-2); border-radius: var(--r2); background: var(--surface);
+  transition: border-color var(--d2), background-color var(--d2);
+}
+.ged-op-choice:hover { border-color: var(--ink-3); }
+.ged-op-choice:has(input:checked) { border-color: var(--gold); background: var(--gold-soft); }
+.ged-op-choice:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ged-op-choice .form-check-input { flex: none; margin-top: 3px; }
+.ged-op-choice label { flex: 1 1 auto; cursor: pointer; color: var(--ink); }
+.ged-op-choice__hint { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-2); }
+
+/* The chosen groups, as tags in a field. */
+.ged-op-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 46px; height: auto; }
+
+/* ---------- Information blocks ---------- */
+.ged-op-note { max-width: 860px; }
+.ged-op-note > div { min-width: 0; }
+.ged-op-meta { margin: 0; color: var(--ink-2); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ged-op-tools { padding: 18px 22px; margin-bottom: 18px; }
+.ged-op-tools h2, .ged-op-card-title { margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.ged-op-fold { margin-bottom: 20px; }
+.ged-op-fold > summary { padding: 14px 22px; cursor: pointer; color: var(--ink-2); font-weight: 550; }
+.ged-op-fold > summary:hover { color: var(--ink); }
+.ged-op-fold[open] > summary { border-bottom: 1px solid var(--line); color: var(--ink); }
+.ged-op-fold__body { padding: 18px 22px; }
+.ged-op-filters { padding: 18px 22px; margin-bottom: 20px; }
+.ged-op-tablecard { padding: 0; overflow: hidden; margin-bottom: 18px; }
+.ged-op-tablecard .table-responsive { margin: 0; }
+.ged-op-row--error td { background: var(--danger-bg); }
+.ged-op-row--done td { color: var(--ink-2); }
+.ged-op-cell-note { margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+.ged-op-sub { color: var(--ink-2); font-size: 12.5px; }
+.ged-op-selectbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ged-op-checkcol { width: 40px; }
+.ged-op-nowrap { white-space: nowrap; }
+.ged-op-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.ged-op-list { margin: 6px 0 0; padding-left: 18px; }
+.ged-op-history-cell { min-width: 0; overflow-wrap: anywhere; }
+.ged-op-history-cell details > summary { cursor: pointer; color: var(--ink-2); }
+.ged-op-history-cell details[open] > summary { color: var(--ink); }
+/* History of the notifications: the subject takes the largest share; the date, the document and the recipients wrap. */
+.ged-hm-object { width: 36%; min-width: 200px; }
+.ged-hm-doc { min-width: 190px; }
+.ged-hm-doc, .ged-hm-recipients { overflow-wrap: anywhere; }
+.ged-hm-state { margin-top: 6px; }
+.ged-hm-state > div + div { margin-top: 4px; }
+
+/* ---------- Document viewer of the guide ---------- */
+.ged-op-viewer {
+  height: 80vh; min-height: 360px; border: 1px solid var(--line); border-radius: var(--r3);
+  background: var(--surface-3); overflow: hidden;
+}
+.ged-op-viewer__frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; } /* a document page is white in both themes, like the PDF viewer */
+.ged-op-viewer__image { display: flex; align-items: center; justify-content: center; height: 100%; padding: 12px; }
+.ged-op-viewer__image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* ---------- Empty and access states: one centered card ---------- */
+.ged-op-empty { max-width: 560px; margin: 8vh auto 0; padding: 36px 32px; text-align: center; }
+.ged-op-empty--left { text-align: left; }
+.ged-op-empty__icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 16px;
+  border-radius: 16px; background: var(--gold-soft); color: var(--gold-text); font-size: 26px;
+}
+.ged-op-empty__icon--danger { background: var(--danger-bg); color: var(--danger); }
+.ged-op-empty__code { margin: 0 0 4px; font-size: 44px; font-weight: 650; letter-spacing: -.04em; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1; }
+.ged-op-empty__title { margin: 6px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -.025em; color: var(--ink); }
+.ged-op-empty__text { margin: 10px auto 0; max-width: 44ch; color: var(--ink-2); }
+.ged-op-empty__meta { margin: 12px 0 0; color: var(--ink-2); font-size: 12.5px; }
+.ged-op-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.ged-op-empty--left .ged-op-empty__text { margin-left: 0; max-width: none; }
+.ged-op-empty__body { margin-top: 18px; text-align: left; }
+.ged-op-empty__body .ged-alert { align-items: flex-start; }
+.ged-op-empty__split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+
+/* ---------- Error pages (own layout: no shell, no database) ---------- */
+.ged-op-errorpage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 8vh 16px 40px; }
+.ged-op-errorpage__brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-weight: 650; color: var(--ink); letter-spacing: -.01em; }
+.ged-op-errorpage__brand .bi { font-size: 26px; color: var(--gold-text); }
+.ged-op-errorpage .ged-op-empty { margin-top: 0; width: 100%; }
+
+/* ---------- Invitation shown after a publication ---------- */
+.ged-op-invite__icon { font-size: 34px; color: var(--gold-text); }
+
+@media (max-width: 760px) {
+  .ged-op-form__body, .ged-op-form__actions, .ged-op-tools, .ged-op-fold__body, .ged-op-filters { padding-left: 16px; padding-right: 16px; }
+  .ged-op-fold > summary { padding-left: 16px; padding-right: 16px; }
+  .ged-op-empty { margin-top: 4vh; padding: 28px 18px; }
+  .ged-op-viewer { height: 70vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ged-op-choice { transition: none; }
+}
+
+/* ---------- Upload checks and fingerprint (ged-rv-) ---------- */
+
+/* The panel the browser checks fill before a file is sent: a quiet bordered block, hidden while empty. */
+.ged-rv-checks > div:not(:empty) {
+  padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--r2); background: var(--surface-2);
+  color: var(--ink); font-size: 12.5px;
+}
+.ged-rv-checks > div:empty { display: none; }
+.ged-rv-checks .text-success { color: var(--ok) !important; }
+.ged-rv-checks .text-danger { color: var(--danger) !important; }
+.ged-rv-checks .text-secondary { color: var(--ink-2) !important; }
+.ged-rv-checks li + li { margin-top: 6px; }
+.ged-rv-checks strong { font-weight: 600; }
+.ged-rv-checks .font-monospace { font-size: 11.5px; }
+
+/* The version table cells. */
+.ged-rv-fingerprint { margin-top: 6px; color: var(--ink-2); font-size: 11.5px; font-weight: 400; line-height: 1.5; }
+.ged-rv-fingerprint code { display: block; margin-top: 2px; padding: 2px 6px; border-radius: 5px; background: var(--surface-3); color: var(--ink); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
+

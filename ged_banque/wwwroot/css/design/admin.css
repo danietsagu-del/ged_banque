@@ -1,0 +1,134 @@
+/* Settings and administration pages (users, directions, types, categories, audit log, access requests, notifications). */
+
+/* ---------- Forms: one card, sections, actions on the right ---------- */
+.ged-form { max-width: 760px; }
+.ged-form__section { padding: 0 0 22px; margin: 0 0 22px; border-bottom: 1px solid var(--line); }
+.ged-form__section:last-of-type { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.ged-form__title { margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.ged-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ged-form__grid > * { min-width: 0; }
+.ged-form__wide { grid-column: 1 / -1; }
+.ged-form .form-label { margin-bottom: 6px; font-size: 12.5px; font-weight: 550; color: var(--ink-2); }
+.ged-form .form-text { margin-top: 6px; color: var(--ink-2); font-size: 12.5px; }
+.ged-form .form-text + .form-text { margin-top: 4px; }
+.ged-form .form-check-label { color: var(--ink); }
+.ged-form code { padding: 2px 6px; border-radius: 6px; background: var(--surface-3); color: var(--ink); font-size: .9em; }
+.ged-form__actions {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+  margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line);
+}
+.ged-form > .text-danger:empty { display: none; }
+
+/* My profile: read-only facts. */
+.ged-profile { display: grid; gap: 14px; margin: 0; }
+.ged-profile dt { margin: 0 0 2px; font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.ged-profile dd { margin: 0; font-size: 14.5px; color: var(--ink); }
+.ged-card-pad > .ged-profile + .ged-form__actions { margin-top: 22px; }
+
+/* ---------- Lists: table in a card ---------- */
+.ged-admin-table { overflow: hidden; }
+.ged-admin-table .table-responsive { margin: 0; }
+/* The users list has a menu in each row: the card must not clip it, so it rounds its header cells itself. */
+.ged-admin-table--menus { overflow: visible; }
+.ged-admin-table--menus thead th:first-child { border-top-left-radius: calc(var(--r3) - 1px); }
+.ged-admin-table--menus thead th:last-child { border-top-right-radius: calc(var(--r3) - 1px); }
+.ged-admin-table--menus tbody tr:last-child td:first-child { border-bottom-left-radius: calc(var(--r3) - 1px); }
+.ged-admin-table--menus tbody tr:last-child td:last-child { border-bottom-right-radius: calc(var(--r3) - 1px); }
+.ged-admin-name { font-weight: 550; overflow-wrap: break-word; }
+/* The e-mail address of the users table is never broken into pieces: it stays on ONE line (the other columns give way). */
+.ged-admin-email { white-space: nowrap; }
+/* Below 1200px the address leaves its column and goes under the name, still on one line (on a phone it may wrap, the screen is too narrow). */
+.ged-admin-email-sub { display: none; white-space: nowrap; }
+@media (max-width: 1199.98px) {
+  .ged-admin-email-col { display: none; }
+  .ged-admin-email-sub { display: block; }
+}
+@media (max-width: 575.98px) {
+  .ged-admin-email-sub { white-space: normal; overflow-wrap: anywhere; }
+}
+/* On a small laptop screen the cells of the accounts table use less side space. */
+@media (max-width: 1100px) {
+  .ged-admin-table--menus .ged-table th, .ged-admin-table--menus .ged-table td { padding-left: 10px; padding-right: 10px; }
+}
+.ged-admin-sub { margin-top: 2px; color: var(--ink-2); font-size: 12px; font-weight: 450; }
+.ged-admin-desc { max-width: 420px; color: var(--ink-2); overflow-wrap: anywhere; }
+.ged-admin-badges .ged-badge { height: auto; min-height: 24px; padding-top: 2px; padding-bottom: 2px; margin: 2px 4px 2px 0; white-space: normal; }
+.ged-col-actions { width: 1%; white-space: nowrap; text-align: right; }
+.ged-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.ged-row-actions form { margin: 0; }
+.ged-ref:empty { display: none; }
+
+/* A link or a code shown once (the password set-up link). */
+.ged-admin-link { align-items: flex-start; }
+.ged-admin-link > .bi { margin-top: 2px; font-size: 16px; }
+.ged-admin-link > div { min-width: 0; }
+.ged-admin-link code { color: inherit; overflow-wrap: anywhere; user-select: all; }
+
+/* Categories: one card per type, the same column widths in every card. */
+.ged-admin-group .ged-table th:first-child { width: 28%; }
+.ged-admin-group + .ged-admin-group { margin-top: 18px; }
+.ged-admin-group__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ged-admin-group__count { color: var(--ink-2); font-size: 13px; font-weight: 450; }
+
+/* ---------- Audit log: compact filter bar, dense table ---------- */
+.ged-audit-filters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); align-items: end; gap: 10px 12px;
+  margin: 0 0 16px; padding: 14px 16px;
+}
+.ged-audit-filters > * { min-width: 0; }
+.ged-audit-filters .form-label { margin-bottom: 4px; font-size: 12px; font-weight: 550; color: var(--ink-2); }
+.ged-audit-filters .form-control, .ged-audit-filters .form-select { min-height: 36px; font-size: 13px; }
+.ged-audit-filters__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.ged-audit-table .ged-table td { padding-top: 9px; padding-bottom: 9px; font-size: 12.5px; }
+/* The details are what one reads in the audit: they take the largest share of the row and wrap on words, never in a few letters per line. */
+.ged-audit-details { width: 42%; min-width: 240px; color: var(--ink-2); font-size: 12px; overflow-wrap: anywhere; }
+.ged-audit-date { width: 1%; }
+.ged-audit-actor, .ged-audit-event { overflow-wrap: anywhere; }
+.ged-audit-actor { max-width: 200px; }
+.ged-audit-action { font-weight: 550; }
+.ged-audit-target { font-size: 12px; }
+
+/* ---------- Access requests ---------- */
+.ged-requests__reason { max-width: 260px; margin-left: auto; }
+/* A narrow screen scrolls the table inside its card: the reason keeps a readable width instead of breaking letter by letter. */
+.ged-requests .ged-requests__motif { min-width: 150px; }
+/* On a small laptop screen the cells of the request and audit tables use less side space, so every column stays in view. */
+@media (max-width: 1100px) {
+  .ged-requests .ged-table th, .ged-requests .ged-table td,
+  .ged-audit-table .ged-table th, .ged-audit-table .ged-table td { padding-left: 10px; padding-right: 10px; }
+  .ged-requests .ged-requests__num { white-space: normal; }
+}
+
+/* ---------- Notifications ---------- */
+.ged-notifs { gap: 10px; border-radius: 0; }
+.ged-notifs > .ged-notif.list-group-item {
+  display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px;
+  border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface); color: var(--ink); box-shadow: var(--sh-1);
+}
+.ged-notifs > .ged-notif--unread.list-group-item { border-left: 3px solid var(--gold); }
+.ged-notif__icon {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--surface-3); font-size: 17px;
+}
+.ged-notif__body { flex: 1 1 auto; min-width: 0; }
+.ged-notif__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.ged-notif__date { margin-top: 2px; color: var(--ink-2); font-size: 12px; }
+.ged-notif__message { margin: 8px 0 0; font: inherit; font-size: 13px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ged-notif__mail { margin-top: 6px; color: var(--ink-2); font-size: 12px; }
+.ged-notif__mail--warn { color: var(--warn); }
+.ged-notif__actions { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ged-notifs + .ged-list-pages { justify-content: flex-start; gap: 12px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .ged-form__grid { grid-template-columns: 1fr; }
+  /* Stacked in the page order, so the visual order follows the keyboard order. */
+  .ged-form__actions { flex-direction: column; }
+  .ged-form__actions .btn { width: 100%; }
+  .ged-notifs > .ged-notif.list-group-item { flex-wrap: wrap; }
+  .ged-notif__body { flex-basis: calc(100% - 60px); }
+  .ged-notif__actions { flex-direction: row; flex-wrap: wrap; align-items: center; flex-basis: 100%; }
+  .ged-admin-desc, .ged-audit-details { max-width: 220px; }
+  .ged-audit-details { width: auto; min-width: 0; }
+}
+

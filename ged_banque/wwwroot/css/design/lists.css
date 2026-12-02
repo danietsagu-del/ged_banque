@@ -1,0 +1,192 @@
+/* Lists of documents (Documents/Index: the dedicated spaces and the search across them): figures, filters, table or cards. */
+
+/* ---------- Head ---------- */
+.ged-list-head { flex-wrap: wrap; }
+.ged-list-head__title { margin: 6px 0 0; font-size: 28px; font-weight: 600; letter-spacing: -.025em; color: var(--ink); }
+.ged-list-head__sub { margin: 6px 0 0; color: var(--ink-2); }
+.ged-list-head__unread { color: var(--gold-text); font-weight: 600; }
+
+/* ---------- Figures ---------- */
+.ged-list-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.ged-list-stat { padding: 14px 16px; border-radius: var(--r3); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1); }
+.ged-list-stat .ged-eyebrow { margin: 0; }
+.ged-list-stat__value { margin: 4px 0 0; font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ged-list-stat--gold .ged-list-stat__value { color: var(--gold-text); }
+
+/* ---------- Filters ---------- */
+.ged-list-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.ged-list-search { position: relative; flex: 1 1 260px; max-width: 420px; }
+.ged-list-search > .bi-search { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.ged-list-search > .form-control { height: 38px; padding-left: 36px; padding-right: 38px; }
+.ged-list-search > .ged-kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.ged-list-search:focus-within > .ged-kbd { display: none; }
+@media (max-width: 760px) { .ged-list-search > .ged-kbd { display: none; } }
+
+/* A native list dressed as a chip: dashed when nothing is chosen, filled when a value is. Works without script. */
+.ged-chip-select, .ged-chip {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 9px;
+  border: 1px dashed var(--line-2); background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color var(--d2), color var(--d2), border-color var(--d2);
+}
+.ged-chip-select:hover, .ged-chip:hover { border-style: solid; color: var(--ink); background: var(--surface); }
+.ged-chip-select select {
+  appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 0 16px 0 0; cursor: pointer; max-width: 210px;
+  text-overflow: ellipsis;
+}
+.ged-chip-select::after {
+  content: ""; position: absolute; right: 10px; top: 50%; width: 6px; height: 6px; margin-top: -4px; pointer-events: none;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+}
+.ged-chip-select:not(:has(option[value=""]:checked)) { border-style: solid; border-color: transparent; background: var(--night); color: #fff; }
+:root[data-theme="dark"] .ged-chip-select:not(:has(option[value=""]:checked)) { background: var(--ink); color: var(--bg); }
+/* The focus ring is the night colour: on a filled chip it would vanish. */
+.ged-chip-select:not(:has(option[value=""]:checked)) select:focus-visible { outline-color: var(--gold); }
+.ged-chip-select option { color: var(--ink); background: var(--surface); }
+
+/* The dates, folded under a chip. */
+/* Online / Archives: two links under the figures; the page shown is marked by aria-current. */
+.ged-list-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.ged-list-modes .ged-chip { text-decoration: none; }
+.ged-list-modes .ged-chip[aria-current="page"] { border-style: solid; border-color: transparent; background: var(--primary); color: var(--primary-ink); }
+
+.ged-list-more { position: relative; }
+.ged-list-more > summary { list-style: none; }
+.ged-list-more > summary::-webkit-details-marker { display: none; }
+.ged-list-more[open] > summary { border-style: solid; background: var(--surface); color: var(--ink); }
+/* Floats over the rest of the page without moving anything; its right edge is the chip's, so it opens towards the left and is not cut off at the right edge. */
+.ged-list-more__panel {
+  position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; left: auto; display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); gap: 10px;
+  width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box;
+  padding: 14px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-2);
+}
+.ged-list-more__panel .form-label { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+.ged-list-filters__reset { font-size: 12.5px; color: var(--ink-2); }
+
+/* Table or cards (the switch appears once the script runs). */
+.ged-segmented { display: inline-flex; margin-left: auto; padding: 3px; border-radius: 11px; background: var(--surface-3); }
+.ged-segmented[hidden] { display: none; }
+.ged-segmented button {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 8px;
+  background: none; color: var(--ink-2); font-size: 12.5px; font-weight: 550; cursor: pointer;
+  transition: background-color var(--d2), color var(--d2), box-shadow var(--d2);
+}
+.ged-segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--sh-1); }
+
+/* ---------- Results ---------- */
+.ged-list-results { transition: opacity var(--d2); }
+.ged-list-results[aria-busy="true"] { opacity: .55; }
+.ged-list-table { padding: 0; overflow: hidden; }
+/* On a small laptop screen the cells of the document table use less side space, so its columns (status, visibility, open) stay in view. */
+@media (max-width: 1200px) {
+  .ged-list-table .ged-table th, .ged-list-table .ged-table td { padding-left: 10px; padding-right: 10px; }
+}
+@media (max-width: 1100px) {
+  .ged-list-table .ged-table th, .ged-list-table .ged-table td { padding-left: 7px; padding-right: 7px; }
+}
+.ged-list-table .table-responsive { margin: 0; }
+.ged-list-doc { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ged-list-doc__sub { margin-top: 2px; color: var(--ink-2); font-size: 12px; overflow-wrap: anywhere; }
+.ged-list-doc__title { margin-top: 4px; color: var(--ink); font-weight: 550; overflow-wrap: anywhere; }
+.ged-cell-doc { min-width: 0; }
+/* Table: the document (reference and title) is what one reads, so it takes the largest share of the row; the other columns give way and
+   wrap. Without this the title was squeezed to a few words per line while the direction and the category kept their full width. */
+.ged-list-results:not([data-list-view="cards"]) .ged-list-table .ged-cell-doc,
+.ged-selection-active .ged-list-table .ged-cell-doc { width: 40%; min-width: 240px; }
+.ged-list-results:not([data-list-view="cards"]) .ged-list-table .ged-cell-meta,
+.ged-selection-active .ged-list-table .ged-cell-meta { overflow-wrap: break-word; } /* a word is cut only when it cannot fit at all */
+@media (max-width: 1100px) {
+  /* On the narrowest screens a long word may be cut so that the table never needs a horizontal scroll. */
+  .ged-list-results:not([data-list-view="cards"]) .ged-list-table .ged-cell-meta,
+  .ged-selection-active .ged-list-table .ged-cell-meta { overflow-wrap: anywhere; }
+  /* The selection mode adds a column of check boxes: the document gives up a little more. */
+  .ged-selection-active .ged-list-table .ged-cell-doc { min-width: 165px; }
+}
+/* The headers may wrap ("Date de publication" on two lines): a long header must not set the width of its column. */
+.ged-list-table .ged-table th { white-space: normal; }
+@media (max-width: 1200px) {
+  .ged-list-results:not([data-list-view="cards"]) .ged-list-table .ged-cell-doc,
+  .ged-selection-active .ged-list-table .ged-cell-doc { min-width: 190px; }
+}
+.ged-list-date { white-space: nowrap; }
+.ged-cell-pill .ged-badge + .ged-badge { margin-left: 4px; }
+.ged-ref {
+  flex: none; padding: 2px 7px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-3);
+  color: var(--ink-2); font-family: var(--mono); font-size: 12px; white-space: nowrap;
+}
+.ged-unread-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px var(--gold-soft); }
+.ged-tag-new {
+  flex: none; padding: 2px 6px; border-radius: 6px; background: var(--gold-soft); color: var(--gold-text);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.ged-badge .ged-dot { background: currentColor; }
+
+/* ---------- Cards: the same rows, laid out as a grid of cards ---------- */
+/* Archiving by selection works on the table only: the cards apply outside that mode. */
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-list-table { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .table-responsive { overflow: visible; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] table,
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] thead { display: block; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] thead tr {
+  /* the headers stay for assistive technologies, out of sight */
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] tbody {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;
+}
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] tbody tr {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 18px; border-radius: var(--r3);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1);
+  transition: transform var(--d2) var(--ease-out), box-shadow var(--d2) var(--ease-out), border-color var(--d2);
+}
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] tbody tr:hover { transform: translateY(-3px); box-shadow: var(--sh-2); border-color: var(--line-2); }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] tbody tr:has(.ged-cell-open a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] tbody td { display: block; padding: 0; border: 0; background: none; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] tbody tr:hover td { background: none; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-pill { order: 0; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-doc { order: 1; flex: 1 0 100%; padding: 4px 0 2px; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-list-doc__title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-meta { order: 2; color: var(--ink-2); font-size: 12.5px; }
+/* A separator for the eye only (empty alternative text: not read out). */
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-meta + .ged-cell-meta::before { content: "·" / ""; margin-right: 8px; }
+/* Last line of a card: the date, then the button. */
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] tbody tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-meta.ged-list-date { order: 4; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-meta.ged-list-date::before { content: none; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-open { order: 5; margin-left: auto; }
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-col-selection { display: none; }
+/* The whole card opens the document; its "Voir" link stays the one target for the keyboard. */
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-open a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r3); }
+/* A moved element contains its own absolute children: the button must not move on hover or press, or its area would shrink back. */
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-open .btn,
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-open .btn:hover,
+:not(.ged-selection-active) > .ged-list-results[data-list-view="cards"] .ged-cell-open .btn:active { transform: none; }
+
+.ged-list-empty { padding: 56px 20px; text-align: center; color: var(--ink-2); }
+.ged-list-empty__art {
+  width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 20px; display: grid; place-items: center;
+  background: var(--surface-3); color: var(--ink-3); font-size: 28px;
+}
+.ged-list-empty__title { margin: 0; color: var(--ink); font-size: 17px; font-weight: 600; }
+.ged-list-empty__text { margin: 6px 0 16px; }
+
+.ged-list-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+  .ged-list-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ged-segmented { margin-left: 0; }
+  .ged-list-more__panel { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ged-list-results tbody tr:hover { transform: none !important; }
+}
+
+/* ---------- Print: only the list of results ---------- */
+@media print {
+  .ged-list-head, .ged-list-stats, .ged-list-filters, .ged-barre-selection, .ged-col-selection, .ged-cell-open, .ged-list-table thead th:last-child,
+  .ged-list-pages .d-flex {
+    display: none !important;
+  }
+  .ged-list-table { border: 0; box-shadow: none; }
+}

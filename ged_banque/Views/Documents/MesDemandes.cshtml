@@ -1,0 +1,115 @@
+@model List<ged_banque.ViewModels.MesDemandesItemViewModel>
+@using ged_banque.Models.Enums
+@{
+    ViewData["Title"] = "Mes demandes d'accès";
+}
+
+@functions {
+    static string LibelleStatut(StatutDemandeAcces s) => s switch
+    {
+        StatutDemandeAcces.EnAttente => "En attente",
+        StatutDemandeAcces.Acceptee => "Acceptée",
+        StatutDemandeAcces.Refusee => "Refusée",
+        StatutDemandeAcces.Revoquee => "Révoquée",
+        _ => s.ToString()
+    };
+
+    static string ClasseBadge(StatutDemandeAcces s) => s switch
+    {
+        StatutDemandeAcces.EnAttente => "ged-badge-warning",
+        StatutDemandeAcces.Acceptee => "ged-badge-success",
+        StatutDemandeAcces.Refusee => "ged-badge-danger",
+        StatutDemandeAcces.Revoquee => "ged-badge-muted",
+        _ => "ged-badge-muted"
+    };
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Documents</p>
+        <h1 class="ged-list-head__title">Mes demandes d'accès</h1>
+        <p class="ged-list-head__sub">@Model.Count demande(s)</p>
+    </div>
+</header>
+
+<div class="ged-card ged-requests">
+    <div class="table-responsive">
+        <table class="ged-table ged-row-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="ged-requests__num">N°</th>
+                    <th>Demandé le</th>
+                    <th>Document</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th>Accès</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="ged-requests__num">@d.Numero</td>
+                        <td class="text-nowrap">@d.DateDemande.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <div class="fw-semibold">@d.DocumentReference</div>
+                            @if (d.DocumentAccessible)
+                            {
+                                <div class="small text-muted">@d.DocumentTitre</div>
+                            }
+                            else
+                            {
+                                <div class="small text-muted fst-italic">Document indisponible</div>
+                            }
+                        </td>
+                        <td class="ged-requests__motif">@d.Motif</td>
+                        <td>
+                            <span class="ged-badge @ClasseBadge(d.Statut)">@LibelleStatut(d.Statut)</span>
+                            @if (d.DateTraitement.HasValue)
+                            {
+                                <div class="small text-muted mt-1">
+                                    le @d.DateTraitement.Value.ToString("dd/MM/yyyy") par @d.TraitePar
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @if (d.AccesExpire)
+                            {
+                                <span class="ged-badge ged-badge-muted">Accès expiré</span>
+                                <div class="small text-muted mt-1">Expiré le @d.DateExpirationAcces?.ToString("dd/MM/yyyy HH:mm")</div>
+                            }
+                            else if (d.CopieDisponible)
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-action="ConsulterCopieDemande" asp-route-demandeId="@d.DemandeId"
+                                       class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener">
+                                        <i class="bi bi-eye"></i> Consulter
+                                    </a>
+                                    @if (ViewData["PeutTelecharger"] is true)
+                                    {
+                                        <a asp-action="TelechargerCopieDemande" asp-route-demandeId="@d.DemandeId"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-download"></i> Télécharger
+                                        </a>
+                                    }
+                                    @if (d.DocumentAccessible)
+                                    {
+                                        <a asp-action="Details" asp-route-id="@d.DocumentId" class="btn btn-sm btn-link">Fiche</a>
+                                    }
+                                </div>
+                                @if (d.DateExpirationAcces.HasValue)
+                                {
+                                    <div class="small text-warning-emphasis mt-2">Expire le @d.DateExpirationAcces.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr data-auto-dismiss="6"><td colspan="6" class="ged-table-empty">Vous n'avez soumis aucune demande d'accès.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

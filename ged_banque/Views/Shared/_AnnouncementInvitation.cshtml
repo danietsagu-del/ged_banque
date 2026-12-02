@@ -1,0 +1,26 @@
+@* Pop-up shown once after a publication: offers to inform people by e-mail. The id travels through TempData; the page it
+   opens (Annoncer) checks the rights again. TempData gives a Guid back as a Guid, not as the string that was stored. *@
+@{
+    var annonceBrute = TempData["AnnouncementDocumentId"];
+    Guid? annonceId = annonceBrute is Guid g ? g : annonceBrute is string texte && Guid.TryParse(texte, out var lu) ? lu : null;
+}
+@if (annonceId.HasValue)
+{
+    <div class="modal fade" id="annonce-invitation" tabindex="-1" aria-labelledby="annonce-invitation-titre" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body text-center pt-0 pb-4 px-4">
+                    <i class="bi bi-envelope-paper ged-op-invite__icon" aria-hidden="true"></i>
+                    <p id="annonce-invitation-titre" class="fs-5 mt-2 mb-4">Voulez-vous informer les personnes concernées par mail ?</p>
+                    <a asp-controller="Documents" asp-action="Annoncer" asp-route-id="@annonceId" class="btn btn-primary">
+                        <i class="bi bi-envelope"></i> Notifier par mail
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/js/annonce-invitation.js" asp-append-version="true"></script>
+}

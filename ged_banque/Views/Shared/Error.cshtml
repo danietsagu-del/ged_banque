@@ -1,0 +1,18 @@
+@model ErrorViewModel
+@{
+    Layout = "_LayoutErreur";
+    ViewData["Title"] = "Erreur";
+}
+
+<section class="ged-card ged-op-empty">
+    <span class="ged-op-empty__icon ged-op-empty__icon--danger" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+    <h1 class="ged-op-empty__title">Une erreur est survenue</h1>
+    <p class="ged-op-empty__text">Votre demande n'a pas pu être traitée. Veuillez réessayer dans quelques instants ; si le problème persiste, contactez le support en indiquant l'identifiant ci-dessous.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="ged-op-empty__meta">Identifiant : <code>@Model.RequestId</code></p>
+    }
+    <div class="ged-op-empty__actions">
+        <a asp-controller="Documents" asp-action="Index" class="btn btn-primary">Retour à l'application</a>
+    </div>
+</section>

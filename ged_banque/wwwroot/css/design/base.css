@@ -1,0 +1,38 @@
+/* Base elements and small utilities shared by every page. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { position: relative; min-height: 100%; font-size: 14px; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 450;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  letter-spacing: -.005em;
+  color: var(--ink);
+  background: var(--bg-grad), var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+
+a { color: var(--night); text-underline-offset: .18em; }
+:root[data-theme="dark"] a:not(.btn):not(.dropdown-item) { color: var(--ink); }
+
+::selection { background: var(--gold-soft); }
+
+/* Keyboard focus is an outline, never a box-shadow: box-shadows are overridden by component rules and are not drawn in
+   forced-colors (high contrast) mode. */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+
+.serif { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+.mono, .ged-ref { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
+.ged-eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+

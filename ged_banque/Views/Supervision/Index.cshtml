@@ -1,0 +1,176 @@
+﻿@model ged_banque.ViewModels.SupervisionViewModel
+@{
+    ViewData["Title"] = "Supervision du stockage";
+    var fmt = (long o) => ged_banque.ViewModels.SupervisionViewModel.FormaterTaille(o);
+
+    string classeAlerte = Model.NiveauAlerte switch
+    {
+        "Critique" => "ged-alert-danger",
+        "Avertissement" => "ged-alert-warning",
+        _ => "ged-alert-success"
+    };
+    string iconeAlerte = Model.NiveauAlerte switch
+    {
+        "Critique" => "bi-exclamation-octagon-fill",
+        "Avertissement" => "bi-exclamation-triangle-fill",
+        _ => "bi-check-circle-fill"
+    };
+    string messageAlerte = Model.NiveauAlerte switch
+    {
+        "Critique" => $"Stockage critique ({Model.PourcentageUtilisation:0.#} % utilisé) : augmentez la capacité de toute urgence, l'application risque de ne plus pouvoir enregistrer de nouveaux documents.",
+        "Avertissement" => $"Stockage élevé ({Model.PourcentageUtilisation:0.#} % utilisé) : il est recommandé d'augmenter la capacité de stockage prochainement.",
+        _ => $"Stockage sain ({Model.PourcentageUtilisation:0.#} % utilisé)."
+    };
+    string jauge = Model.NiveauAlerte switch { "Critique" => "is-danger", "Avertissement" => "is-warning", _ => "is-ok" };
+
+    string aujourdhui = Time.GetLocalNow().DateTime.ToString("dddd d MMMM yyyy");
+    aujourdhui = char.ToUpper(aujourdhui[0]) + aujourdhui[1..];
+    long plusGrandeDirection = Model.RepartitionParDirection.Select(d => (long)d.NombreDocuments).DefaultIfEmpty(0).Max();
+}
+
+<header class="ged-page-header ged-dash-head">
+    <div>
+        <p class="ged-eyebrow ged-dash-head__date">@aujourdhui</p>
+        <h1 class="ged-list-head__title">Supervision du stockage documentaire</h1>
+        <p class="ged-list-head__sub">L'état des documents et de l'espace de stockage.</p>
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Coherence" class="btn btn-outline-secondary"><i class="bi bi-shield-check" aria-hidden="true"></i> Vérifier la cohérence base / stockage</a>
+    </div>
+</header>
+
+@if (Model.AntivirusInactif)
+{
+    <div class="ged-alert ged-alert-danger" role="alert">
+        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+        <div>
+            La protection antivirus en temps réel ne bloque plus le fichier de test EICAR : les dépôts de fichiers sont refusés
+            jusqu'à son rétablissement. Vérifiez l'antivirus du serveur.
+        </div>
+    </div>
+}
+@if (Model.JournalAuditReecrivable)
+{
+    <div class="ged-alert ged-alert-danger" role="alert">
+        <i class="bi bi-journal-x" aria-hidden="true"></i>
+        <div>
+            Le journal d'audit n'est pas protégé en écriture seule : le compte de l'application peut modifier ou supprimer des lignes
+            d'audit (script sql-least-privilege.sql non appliqué).
+        </div>
+    </div>
+}
+
+<!-- ─── 1. Vue d'ensemble de l'application ─── -->
+<section class="ged-dash-section" aria-labelledby="dashDocuments">
+    <h2 class="ged-dash-h2" id="dashDocuments">Documents</h2>
+    <div class="ged-dash-kpis">
+        <div class="ged-dash-kpi ged-dash-kpi--lead">
+            <p class="ged-dash-kpi__value">@Model.NombreDocuments</p>
+            <p class="ged-dash-kpi__label">Documents dans l'application</p>
+        </div>
+        @foreach (var type in Model.DocumentsParType)
+        {
+            <div class="ged-dash-kpi">
+                <p class="ged-dash-kpi__value">@type.NombreDocuments</p>
+                @if (type.Slug != null)
+                {
+                    <a asp-controller="Espace" asp-action="Index" asp-route-slug="@type.Slug" class="ged-dash-kpi__label">@type.Nom</a>
+                }
+                else
+                {
+                    <p class="ged-dash-kpi__label">@type.Nom</p>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="ged-card ged-dash-card">
+        <div class="ged-dash-card__head"><h3 class="ged-dash-h3">Répartition par direction</h3></div>
+        <div class="table-responsive"><table class="ged-table">
+            <thead><tr><th>Direction</th><th class="text-end">Documents</th><th class="ged-dash-share-col"><span class="visually-hidden">Comparaison</span></th><th class="text-end">Taille</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model.RepartitionParDirection)
+                {
+                    <tr>
+                        <td>@d.Direction</td>
+                        <td class="text-end ged-dash-num">@d.NombreDocuments</td>
+                        <td class="ged-dash-share-col">
+                            <progress class="ged-dash-share" value="@d.NombreDocuments" max="@Math.Max(1, plusGrandeDirection)" aria-label="Documents de @d.Direction, comparés à la direction qui en a le plus"></progress>
+                        </td>
+                        <td class="text-end ged-dash-num">@fmt(d.TailleOctets)</td>
+                    </tr>
+                }
+                @if (!Model.RepartitionParDirection.Any())
+                {
+                    <tr data-auto-dismiss="6"><td colspan="4" class="ged-table-empty">Aucune donnée.</td></tr>
+                }
+            </tbody>
+        </table></div>
+    </div>
+</section>
+
+<!-- ─── 2. Supervision du stockage ─── -->
+<section class="ged-dash-section" aria-labelledby="dashStockage">
+    <h2 class="ged-dash-h2" id="dashStockage">Espace de stockage</h2>
+
+    <div class="ged-alert @classeAlerte">
+        <i class="bi @iconeAlerte" aria-hidden="true"></i>
+        <div>@messageAlerte</div>
+    </div>
+
+    <div class="ged-dash-kpis ged-dash-kpis--four">
+        <div class="ged-dash-kpi">
+            <p class="ged-dash-kpi__value">@fmt(Model.CapaciteTotaleOctets)</p>
+            <p class="ged-dash-kpi__label">Capacité totale</p>
+        </div>
+        <div class="ged-dash-kpi">
+            <p class="ged-dash-kpi__value">@fmt(Model.EspaceUtiliseOctets)</p>
+            <p class="ged-dash-kpi__label">Espace utilisé</p>
+            <p class="ged-dash-kpi__note">@(Model.DateMesureStockage is { } mesure ? "mesuré le " + mesure.ToString("dd/MM/yyyy HH:mm") + " (recalculé chaque nuit)" : "mesure en cours (recalculée chaque nuit)")</p>
+        </div>
+        <div class="ged-dash-kpi">
+            <p class="ged-dash-kpi__value">@fmt(Model.EspaceLibreOctets)</p>
+            <p class="ged-dash-kpi__label">Espace libre</p>
+        </div>
+        <div class="ged-dash-kpi">
+            <p class="ged-dash-kpi__value">@Model.PourcentageUtilisation.ToString("0.#") %</p>
+            <p class="ged-dash-kpi__label">Taux d'utilisation</p>
+            <progress class="ged-dash-gauge @jauge" value="@Math.Min(100, Model.PourcentageUtilisation).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" max="100" aria-label="Taux d'utilisation du stockage">@Model.PourcentageUtilisation.ToString("0.#") %</progress>
+        </div>
+    </div>
+
+    <p class="ged-dash-thresholds">
+        Seuils d'alerte configurés : avertissement à @Model.SeuilAvertissementPourcent.ToString("0.#") %, critique à @Model.SeuilCritiquePourcent.ToString("0.#") %.
+    </p>
+
+    <div class="ged-dash-charts">
+        <div class="ged-card ged-dash-card">
+            <div class="ged-dash-card__head"><h3 class="ged-dash-h3">Répartition de l'espace utilisé</h3></div>
+            <div class="ged-dash-chart">
+                <canvas id="graphiqueRepartition" role="img" aria-label="Espace utilisé : @fmt(Model.EspaceUtiliseOctets), espace libre : @fmt(Model.EspaceLibreOctets)"></canvas>
+            </div>
+        </div>
+        <div class="ged-card ged-dash-card">
+            <div class="ged-dash-card__head"><h3 class="ged-dash-h3">Évolution du stockage dans le temps</h3></div>
+            @if (Model.EvolutionStockage.Any())
+            {
+                <div class="ged-dash-chart">
+                    <canvas id="graphiqueEvolution" role="img" aria-label="Évolution de la taille cumulée des documents, de @fmt(Model.EvolutionStockage.First().TailleCumuleeOctets) le @Model.EvolutionStockage.First().Date.ToString("dd/MM/yyyy") à @fmt(Model.EvolutionStockage.Last().TailleCumuleeOctets) le @Model.EvolutionStockage.Last().Date.ToString("dd/MM/yyyy")"></canvas>
+                </div>
+            }
+            else
+            {
+                <p class="ged-dash-chart-empty">Pas encore assez de données pour tracer une évolution.</p>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script type="application/json" id="donneesSupervision">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        used = Model.EspaceUtiliseOctets, free = Model.EspaceLibreOctets,
+        labels = Model.EvolutionStockage.Select(p => p.Date.ToString("dd/MM/yyyy")),
+        values = Model.EvolutionStockage.Select(p => p.TailleCumuleeOctets) }))</script>
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/pages/supervision.js" asp-append-version="true"></script>
+}

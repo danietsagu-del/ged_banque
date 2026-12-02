@@ -1,0 +1,10 @@
+@model ged_banque.ViewModels.PagerViewModel
+@if (Model.PageCount > 1)
+{
+    string sectionName = Model.Parameter switch { "pp" => "des versions à problème", "pl" => "des versions perdues", "po" => "des orphelins de création", _ => "des autres fichiers" };
+    <nav class="ged-dash-pager" aria-label="Pages @sectionName">
+        <span>Page @Model.Page / @Model.PageCount</span>
+        @if (Model.Page > 1) { <a asp-action="Coherence" asp-all-route-data="@Model.Route(Model.Page - 1)" class="btn btn-sm btn-outline-secondary">Précédente</a> }
+        @if (Model.Page < Model.PageCount) { <a asp-action="Coherence" asp-all-route-data="@Model.Route(Model.Page + 1)" class="btn btn-sm btn-outline-secondary">Suivante</a> }
+    </nav>
+}

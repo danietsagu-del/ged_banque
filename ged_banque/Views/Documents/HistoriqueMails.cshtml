@@ -1,0 +1,108 @@
+@model ged_banque.ViewModels.AnnouncementHistoryViewModel
+@{
+    ViewData["Title"] = Model.TitrePage;
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Documents</p>
+        <h1 class="ged-list-head__title">@Model.TitrePage</h1>
+        @if (Model.Rows.Count > 0)
+        {
+            <p class="ged-list-head__sub">@Model.Total notification(s) envoyée(s), de la plus récente à la plus ancienne.</p>
+        }
+    </div>
+    <div class="ged-page-actions">
+        <a asp-action="Index" class="btn btn-primary">Retour à la liste</a>
+    </div>
+</header>
+
+@if (Model.Rows.Count == 0)
+{
+    <section class="ged-card ged-op-empty">
+        <span class="ged-op-empty__icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+        <h2 class="ged-op-empty__title">Aucune notification</h2>
+        <p class="ged-op-empty__text">Aucune notification par mail n'a encore été envoyée.</p>
+    </section>
+}
+else
+{
+    <div class="ged-card ged-op-tablecard"><div class="table-responsive">
+        <table class="ged-table">
+            <thead>
+                <tr>
+                    <th>Envoyé le</th>
+                    <th>Document</th>
+                    <th>Objet</th>
+                    <th>Destinataires et envoi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        @* Four columns instead of eight: the subject (what one reads) keeps the room it was denied by the small columns. *@
+                        <td class="ged-hm-when">
+                            <div class="ged-op-nowrap">@row.SentAt.ToString("dd/MM/yyyy HH:mm")</div>
+                            <div class="ged-op-cell-note">par @row.SentBy</div>
+                        </td>
+                        <td class="ged-hm-doc">
+                            <a asp-action="Details" asp-route-id="@row.DocumentId"><strong>@row.Reference</strong></a>
+                            <span class="ged-badge ged-badge-version">v@(row.VersionNumber)</span>
+                            <div class="ged-op-cell-note">@row.Title</div>
+                            @if (Model.ShowType) { <div class="ged-op-cell-note">@row.TypeName</div> }
+                        </td>
+                        <td class="ged-op-history-cell ged-hm-object">
+                            @row.Subject
+                            <details class="ged-op-sub">
+                                <summary>Voir le message</summary>
+                                <div class="ged-message-envoye">@row.Body</div>
+                            </details>
+                        </td>
+                        <td class="ged-op-history-cell ged-hm-recipients">
+                            <div>@row.RecipientCount destinataire(s)</div>
+                            @if (row.Recipients.Count > 0)
+                            {
+                                <details class="ged-op-sub">
+                                    <summary>Voir</summary>
+                                    <ul class="ged-op-list">
+                                        @foreach (var address in row.Recipients) { <li>@address</li> }
+                                    </ul>
+                                </details>
+                            }
+                            <div class="ged-op-sub ged-hm-state">
+                            @if (row.Sent + row.Pending + row.Failed == 0)
+                            {
+                                <span class="ged-muted" title="Notification antérieure au suivi de l'envoi, ou e-mails purgés.">—</span>
+                            }
+                            else
+                            {
+                                if (row.Sent > 0) { <div><span class="ged-badge ged-badge-success">@row.Sent envoyé(s)</span></div> }
+                                if (row.Pending > 0) { <div><span class="ged-badge ged-badge-warning">@row.Pending en attente</span></div> }
+                                if (row.Failed > 0) { <div><span class="ged-badge ged-badge-danger">@row.Failed en échec</span></div> }
+                            }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div></div>
+
+    @if (Model.PageCount > 1)
+    {
+        <nav aria-label="Pages de l'historique" class="ged-op-pager">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-action="HistoriqueMails" asp-route-page="@(Model.Page - 1)">Précédent</a>
+            }
+            else { <span></span> }
+            <span class="ged-op-sub">Page @Model.Page sur @Model.PageCount</span>
+            @if (Model.Page < Model.PageCount)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-action="HistoriqueMails" asp-route-page="@(Model.Page + 1)">Suivant</a>
+            }
+            else { <span></span> }
+        </nav>
+    }
+}

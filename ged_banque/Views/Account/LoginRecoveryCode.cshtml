@@ -1,0 +1,16 @@
+@model ged_banque.ViewModels.LoginRecoveryCodeViewModel
+@{
+    ViewData["Title"] = "Code de récupération";
+    Layout = "_LayoutAuth";
+}
+<p class="ged-auth-card__eyebrow ged-rise ged-rise-1">Connexion</p>
+<h1 class="ged-auth-card__title ged-rise ged-rise-2">Code de récupération</h1>
+<p class="ged-auth-card__sub ged-rise ged-rise-3">Saisissez l'un des codes de récupération reçus à l'activation. Chaque code ne sert qu'une fois.</p>
+
+<div asp-validation-summary="ModelOnly" class="ged-alert ged-alert-danger" role="alert"></div>
+<form asp-action="LoginRecoveryCode" method="post" class="ged-auth-form ged-rise ged-rise-4">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label asp-for="Code" class="form-label"></label>
+    <input asp-for="Code" class="form-control ged-code-input" autocomplete="off" autofocus value="" />
+    <button type="submit" class="btn btn-primary ged-auth-submit">Valider</button>
+</form>

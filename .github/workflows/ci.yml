@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    # Pinned image: LocalDB is required by the integration tests.
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Secret scan
+        shell: bash
+        run: bash scripts/check-secrets.sh
+
+      - name: LocalDB
+        shell: pwsh
+        run: |
+          sqllocaldb info
+          if (-not ((sqllocaldb info) -contains 'MSSQLLocalDB')) {
+            # Fallback when the image does not provide LocalDB (to confirm on the first CI run).
+            choco install sqllocaldb -y --no-progress
+          }
+          sqllocaldb start MSSQLLocalDB
+          sqllocaldb info MSSQLLocalDB
+
+      - name: Build (warnings are errors, except NU1901-NU1904 which are not errors by project setting)
+        run: dotnet build ged_banque.slnx -c Release -warnaserror
+
+      - name: Migration bundle (win-x64, plan 3.2)
+        # The only way the schema changes in production. dotnet-ef is pinned in dotnet-tools.json.
+        run: |
+          dotnet tool restore
+          dotnet ef migrations bundle --project ged_banque/ged_banque.csproj --configuration Release --no-build -r win-x64 --self-contained --force -o artifacts/efbundle.exe
+
+      - name: Test
+        env:
+          GED_MIGRATION_BUNDLE: ${{ github.workspace }}\artifacts\efbundle.exe
+        # Coverage covers all of Services/ (<Include> in tests/ged_banque.Tests/ged_banque.Tests.csproj); threshold 70 % of lines.
+        # Threshold (plan 0.5): 70 % of lines on all of Services/ (set in the csproj, a build failure below it).
+        run: >
+          dotnet test ged_banque.slnx -c Release --no-build
+          --logger "trx;LogFileName=results.trx"
+          -p:CollectCoverage=true -p:CoverletOutputFormat=cobertura -p:CoverletOutput=./coverage/
+
+      - name: Upload migration bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: efbundle
+          path: artifacts/efbundle.exe
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            **/TestResults/*.trx
+            **/coverage/*.xml

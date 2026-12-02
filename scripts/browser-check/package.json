@@ -1,0 +1,9 @@
+{
+  "name": "ged-banque-browser-check",
+  "private": true,
+  "type": "module",
+  "description": "Real-browser acceptance check of the JavaScript pages (plan 3.6). Not part of the application.",
+  "dependencies": {
+    "playwright-core": "1.65.0"
+  }
+}

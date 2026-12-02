@@ -1,0 +1,23 @@
+@model ged_banque.ViewModels.EditProfileViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+}
+
+<header class="ged-page-header ged-list-head">
+    <div>
+        <p class="ged-eyebrow">Mon compte</p>
+        <h1 class="ged-list-head__title">Mon profil</h1>
+        <p class="ged-list-head__sub">Votre nom et votre adresse sont gérés par les administrateurs.</p>
+    </div>
+</header>
+
+<div class="ged-card ged-card-pad ged-form">
+    <dl class="ged-profile">
+        <div><dt>Nom</dt><dd>@Model.Nom</dd></div>
+        <div><dt>Prénom</dt><dd>@Model.Prenom</dd></div>
+        <div><dt>E-mail</dt><dd class="text-break">@Model.Email</dd></div>
+    </dl>
+    <div class="ged-form__actions">
+        <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-primary">Changer mon mot de passe</a>
+    </div>
+</div>
